@@ -29,8 +29,7 @@ export function TrackSelector({
   select: (t: Track) => void;
 }) {
   return (
-    <section>
-      <h2>My Tracks</h2>
+    <div>
       {tracks.map((t) => (
         <button
           key={t.id}
@@ -43,7 +42,7 @@ export function TrackSelector({
           <ChevronRight className="ml-auto" size={16} />
         </button>
       ))}
-    </section>
+    </div>
   );
 }
 export function ActiveTrack({
@@ -198,8 +197,8 @@ export function Deadlines({
   open: (name: string, days: number) => void;
 }) {
   return (
-    <section>
-      <h2>Upcoming Deadlines</h2>
+    <div>
+      <strong>{track.name}</strong>
       {!track.deadlines.length && <p>No upcoming deadlines.</p>}
       {track.deadlines.map((d) => {
         const date = new Date(today);
@@ -225,7 +224,7 @@ export function Deadlines({
           </button>
         );
       })}
-    </section>
+    </div>
   );
 }
 export function Submissions({

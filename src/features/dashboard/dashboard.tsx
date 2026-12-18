@@ -5,14 +5,13 @@ import {
   BookOpen,
   ClipboardList,
   ChartNoAxesColumn,
-  Settings,
-  LogOut,
+  CalendarDays,
+  Map,
   Bell,
   Search,
   ChevronDown,
   Megaphone,
   X,
-  ArrowRight,
 } from "lucide-react";
 import { Dialog, DropdownMenu as Menu } from "radix-ui";
 import { Button } from "@/components/ui/button";
@@ -27,59 +26,17 @@ import {
   Deadlines,
 } from "./panels";
 type Show = (title: string, content: ReactNode) => void;
-function Sidebar({ show, settings }: { show: Show; settings: () => void }) {
+function Brand() {
   return (
-    <aside>
-      <div className="brand">
-        <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M1 36L25 4L46 39L30 32L24 19L14 33Z" fill="#1165da" />
-          <path d="M4 42L26 26L42 20L27 32Z" fill="#38baff" />
-        </svg>
-        <div>
-          Aquila<small>AWS SBG LMS</small>
-        </div>
+    <div className="brand">
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M1 36L25 4L46 39L30 32L24 19L14 33Z" fill="#1165da" />
+        <path d="M4 42L26 26L42 20L27 32Z" fill="#38baff" />
+      </svg>
+      <div>
+        Aquila<small>AWS SBG LMS</small>
       </div>
-      <nav>
-        {(
-          [
-            ["Dashboard", LayoutDashboard],
-            ["My Tracks", BookOpen],
-            ["Assignments", ClipboardList],
-            ["My Progress", ChartNoAxesColumn],
-          ] as const
-        ).map(([label, Icon], i) => (
-          <a
-            key={label}
-            href={"#" + ["dashboard", "tracks", "assignments", "progress"][i]}
-            aria-current={i === 0 ? "page" : undefined}
-          >
-            <Icon size={20} />
-            {label}
-          </a>
-        ))}
-      </nav>
-      <div className="mt-auto">
-        <button onClick={settings}>
-          <Settings />
-          Settings
-        </button>
-        <button
-          className="profile"
-          onClick={() =>
-            show("Alex Santos", "Participant · AWS SBG · Sample profile")
-          }
-        >
-          <span className="avatar">AS</span>
-          <div>
-            Alex Santos<small>Participant</small>
-          </div>
-        </button>
-        <button disabled title="Available after authentication is connected">
-          <LogOut />
-          Log out
-        </button>
-      </div>
-    </aside>
+    </div>
   );
 }
 function SearchBox({
@@ -159,14 +116,70 @@ export default function Dashboard({ today }: { today: string }) {
   const { current } = metrics(track);
   return (
     <div id="dashboard">
-      <Sidebar show={show} settings={settings} />
-      <main>
-        <header>
-          <div>
-            <h1>Good morning, Alex!</h1>
-            <p>Ready to continue your learning journey?</p>
-          </div>
-          <SearchBox select={select} show={show} />
+      <div className="topbar">
+        <div className="bar-inner">
+          <Brand />
+          <nav aria-label="Main navigation">
+            <a href="#dashboard" aria-current="page">
+              <LayoutDashboard />
+              Dashboard
+            </a>
+            <button
+              aria-haspopup="dialog"
+              onClick={() =>
+                show(
+                  "My Tracks",
+                  <TrackSelector
+                    track={track}
+                    select={(t) => {
+                      select(t);
+                      setModal(null);
+                      window.scrollTo(0, 0);
+                    }}
+                  />,
+                )
+              }
+            >
+              <BookOpen />
+              My Tracks
+            </button>
+            <button aria-haspopup="dialog" onClick={roadmap}>
+              <Map />
+              Learning Roadmap
+            </button>
+            <a href="#assignments">
+              <ClipboardList />
+              Assignments
+            </a>
+            <button
+              aria-haspopup="dialog"
+              onClick={() =>
+                show(
+                  "Upcoming Deadlines",
+                  <Deadlines
+                    today={today}
+                    track={track}
+                    open={(name, days) =>
+                      show(
+                        name,
+                        track.name +
+                          " · Due in " +
+                          days +
+                          " days · Awaiting submission",
+                      )
+                    }
+                  />,
+                )
+              }
+            >
+              <CalendarDays />
+              Upcoming Deadlines
+            </button>
+            <a href="#progress">
+              <ChartNoAxesColumn />
+              My Progress
+            </a>
+          </nav>{" "}
           <Button
             aria-label="Notifications"
             variant="ghost"
@@ -204,6 +217,15 @@ export default function Dashboard({ today }: { today: string }) {
               </Menu.Content>
             </Menu.Portal>
           </Menu.Root>
+        </div>
+      </div>{" "}
+      <main>
+        <header>
+          <div>
+            <h1>Good morning, Alex!</h1>
+            <p>Ready to continue your learning journey?</p>
+          </div>
+          <SearchBox select={select} show={show} />
         </header>
         {visible && (
           <div className="announcement">
@@ -224,92 +246,64 @@ export default function Dashboard({ today }: { today: string }) {
             </Button>
           </div>
         )}
-        <div className="columns">
-          <div className="stack">
-            <div className="tabs">
-              {["In Progress", "Completed"].map((label, i) => (
-                <button
-                  key={label}
-                  aria-pressed={Number(current < 0) === i}
-                  onClick={() => {
-                    const next = tracks.find(
-                      (t) => Number(metrics(t).current < 0) === i,
-                    );
-                    if (next && Number(current < 0) !== i) select(next);
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <ActiveTrack
-              track={track}
-              roadmap={roadmap}
-              continueLesson={() =>
-                current < 0
-                  ? roadmap()
-                  : show(
-                      track.modules[current].title,
-                      <>
-                        <p>{track.description}</p>
-                        <p className="mt-4">
-                          Module preview · Full lessons will be available in the
-                          learning pages.
-                        </p>
-                      </>,
-                    )
-              }
-            />
-            <div id="progress">
-              <TrackOverview track={track} />
-            </div>
-            <Submissions
-              track={track}
-              open={(s) =>
-                show(
-                  s.name,
-                  <>
-                    <strong>{track.name}</strong>
-                    <p>
-                      Submitted {s.date} · {s.status}
-                    </p>
-                    <p>
-                      Grade ·{" "}
-                      {s.grade === undefined ? "Pending" : s.grade + "%"}
-                    </p>
-                    <p className="mt-4">
-                      {s.remarks ?? "Waiting for mentor feedback."}
-                    </p>
-                  </>,
-                )
-              }
-            />
-          </div>
-          <div className="stack">
-            <div id="tracks">
-              <TrackSelector track={track} select={select} />
-            </div>
-            <section>
-              <h2>Learning Roadmap</h2>
-              <Timeline track={track} />
-              <button className="link" onClick={roadmap}>
-                View Full Roadmap <ArrowRight size={16} />
+        <div className="stack">
+          <div className="tabs">
+            {["In Progress", "Completed"].map((label, i) => (
+              <button
+                key={label}
+                aria-pressed={Number(current < 0) === i}
+                onClick={() => {
+                  const next = tracks.find(
+                    (t) => Number(metrics(t).current < 0) === i,
+                  );
+                  if (next && Number(current < 0) !== i) select(next);
+                }}
+              >
+                {label}
               </button>
-            </section>
-            <Deadlines
-              today={today}
-              track={track}
-              open={(name, days) =>
-                show(
-                  name,
-                  track.name +
-                    " · Due in " +
-                    days +
-                    " days · Awaiting submission",
-                )
-              }
-            />
+            ))}
           </div>
+          <ActiveTrack
+            track={track}
+            roadmap={roadmap}
+            continueLesson={() =>
+              current < 0
+                ? roadmap()
+                : show(
+                    track.modules[current].title,
+                    <>
+                      <p>{track.description}</p>
+                      <p className="mt-4">
+                        Module preview · Full lessons will be available in the
+                        learning pages.
+                      </p>
+                    </>,
+                  )
+            }
+          />
+          <div id="progress">
+            <TrackOverview track={track} />
+          </div>
+          <Submissions
+            track={track}
+            open={(s) =>
+              show(
+                s.name,
+                <>
+                  <strong>{track.name}</strong>
+                  <p>
+                    Submitted {s.date} · {s.status}
+                  </p>
+                  <p>
+                    Grade · {s.grade === undefined ? "Pending" : s.grade + "%"}
+                  </p>
+                  <p className="mt-4">
+                    {s.remarks ?? "Waiting for mentor feedback."}
+                  </p>
+                </>,
+              )
+            }
+          />
         </div>
       </main>
       <Dialog.Root
