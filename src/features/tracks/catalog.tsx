@@ -16,20 +16,35 @@ import { type Track } from "@/data/mock/tracks";
 import { curriculum } from "@/data/mock/curriculum";
 import { metrics } from "../dashboard/metrics";
 import styles from "./tracks.module.css";
-function Card({ track: t }: { track: Track }) {
+import EmptyTracks from "./empty";
+type Listing = { id: string; name: string; count: number };
+function Card({
+  track: t,
+  discover = false,
+  joined = false,
+}: {
+  track: Track | Listing;
+  discover?: boolean;
+  joined?: boolean;
+}) {
   const { lead, coLead, summary } = curriculum[t.id];
-  const { percent, total } = metrics(t);
+  const { percent, total } =
+    "count" in t ? { percent: 0, total: t.count } : metrics(t);
   const Icon =
     t.id === "cloud" ? Cloud : t.id === "web" ? CodeXml : BrainCircuit;
   return (
-    <Link href={"/tracks/" + t.id} className={styles.card} aria-label={t.name}>
+    <Link
+      href={(discover ? "/discover/" : "/tracks/") + t.id}
+      className={styles.card}
+      aria-label={t.name}
+    >
       <div className={styles.cover} data-track={t.id}>
         <Icon size={74} strokeWidth={1.5} />
       </div>
       <div className={styles.info}>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-xs font-medium text-slate-600">
-            <BookOpen size={15} />
+            {curriculum[t.id].code} · <BookOpen size={15} />
             {total} modules
           </span>
           <ArrowUpRight size={19} />
@@ -41,31 +56,101 @@ function Card({ track: t }: { track: Track }) {
           <br />
           <b>Co-lead</b> · {coLead}
         </div>
-        <div className="mt-auto pt-5">
-          <div className="flex justify-between text-[13px] font-semibold">
-            <span>{percent === 100 ? "Completed" : "In progress"}</span>
-            <span>{percent}%</span>
+        {discover ? (
+          <div className="mt-auto pt-5 flex justify-between items-center">
+            <span
+              className={
+                joined ? "text-emerald-700 font-semibold" : "text-slate-600"
+              }
+            >
+              {joined ? "Enrolled" : "Enrollment key required"}
+            </span>
+            <strong className="text-blue-700">View overview</strong>
           </div>
-          <progress
-            value={percent}
-            max="100"
-            aria-label={t.name + " completion"}
-          />
-        </div>
+        ) : (
+          <div className="mt-auto pt-5">
+            <div className="flex justify-between text-[13px] font-semibold">
+              <span>{percent === 100 ? "Completed" : "In progress"}</span>
+              <span>{percent}%</span>
+            </div>
+            <progress
+              value={percent}
+              max="100"
+              aria-label={t.name + " completion"}
+            />
+          </div>
+        )}
       </div>
     </Link>
   );
 }
-export default function Catalog() {
+export default function Catalog({ available }: { available?: Listing[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All tracks");
   const [sort, setSort] = useState("name");
   const [list, setList] = useState(false);
   const { enrolled } = useParticipant();
+  const matches = (t: Listing | Track) =>
+    [t.name, curriculum[t.id].code].some((value) =>
+      value.toLowerCase().includes(query.trim().toLowerCase()),
+    );
+  if (available) {
+    const found = available.filter(matches);
+    return (
+      <main className={styles.page}>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1>Tracks</h1>
+            <p>Explore specialized tracks and meet the teams behind them.</p>
+          </div>
+          <div className={styles.controls}>
+            <label>
+              <Search size={17} />
+              <input
+                type="search"
+                placeholder="Search by track name or code"
+                aria-label="Search by track name or code"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+          </div>
+        </div>
+        <div className={styles.grid + " mt-6"}>
+          {found.map((t) => (
+            <Card
+              key={t.id}
+              track={t}
+              discover
+              joined={enrolled.some((e) => e.id === t.id)}
+            />
+          ))}
+        </div>
+        {!found.length && (
+          <section className="text-center">
+            No tracks match your search.{" "}
+            <button
+              className="text-blue-700 underline"
+              onClick={() => setQuery("")}
+            >
+              Clear search
+            </button>
+          </section>
+        )}
+      </main>
+    );
+  }
+  if (!enrolled.length)
+    return (
+      <main className={styles.page}>
+        <h1>My Tracks</h1>
+        <EmptyTracks />
+      </main>
+    );
   const results = enrolled
     .filter(
       (t) =>
-        t.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+        matches(t) &&
         (filter === "All tracks" ||
           (metrics(t).percent === 100) === (filter === "Completed")),
     )

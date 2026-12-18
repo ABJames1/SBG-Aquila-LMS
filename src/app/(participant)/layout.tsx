@@ -1,10 +1,14 @@
 import Shell from "@/features/dashboard/participant-shell";
-import { connection } from "next/server";
+import { memberships } from "@/features/tracks/enrollment";
 export default async function Layout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await connection();
-  return <Shell today={new Date().toISOString()}>{children}</Shell>;
+  const members = await memberships();
+  return (
+    <Shell members={members} today={new Date().toISOString()}>
+      {children}
+    </Shell>
+  );
 }

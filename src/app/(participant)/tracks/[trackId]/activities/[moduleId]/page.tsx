@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { tracks } from "@/data/mock/tracks";
+import { requireMembership } from "@/features/tracks/enrollment";
 import Activity from "@/features/tracks/activity";
 
 export default async function Page({
@@ -8,7 +8,7 @@ export default async function Page({
   params: Promise<{ trackId: string; moduleId: string }>;
 }) {
   const { trackId, moduleId } = await params;
-  const track = tracks.find((t) => t.id === trackId);
+  const track = await requireMembership(trackId);
   const number = Number(moduleId);
   if (
     !track ||

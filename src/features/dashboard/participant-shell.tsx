@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
+  Compass,
   BookOpen,
   ClipboardList,
   ChartNoAxesColumn,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 import { Dialog, DropdownMenu as Menu } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import { tracks, announcement, type Track } from "@/data/mock/tracks";
+import { announcement, type Track } from "@/data/mock/tracks";
 
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
@@ -48,7 +49,7 @@ type Session = {
   changes: Changes;
   update: (key: string, value: Attempt) => void;
 
-  track: Track;
+  track?: Track;
   select: (t: Track) => void;
   show: Show;
   visible: boolean;
@@ -61,37 +62,36 @@ export function useParticipant() {
   return value;
 }
 export default function ParticipantShell({
+  members,
   today,
   children,
 }: {
+  members: Track[];
   today: string;
   children: ReactNode;
 }) {
   const path = usePathname();
   const { trackId } = useParams();
-  const [enrolled, setEnrolled] = useState(tracks);
-  const [selected, setSelected] = useState(tracks[0].id);
+  const [completed, setCompleted] = useState<Record<string, boolean>>({});
+  const enrolled = members.map((t) => ({
+    ...t,
+    modules: t.modules.map((m, i) => ({
+      ...m,
+      completed: m.completed || !!completed[t.id + ":" + i],
+    })),
+  }));
+  const [selected, setSelected] = useState("");
   const track =
     enrolled.find((t) => t.id === trackId) ??
     enrolled.find((t) => t.id === selected) ??
     enrolled[0];
-  if (track.id !== selected) setSelected(track.id);
+  if (track && track.id !== selected) setSelected(track.id);
   const select = (t: Track) => setSelected(t.id);
-  const markComplete = (index: number) =>
-    setEnrolled((old) =>
-      old.map((t) =>
-        t.id !== track.id
-          ? t
-          : {
-              ...t,
-              modules: t.modules.map((m, i) =>
-                i === index && m.rule === "manual"
-                  ? { ...m, completed: true }
-                  : m,
-              ),
-            },
-      ),
-    );
+  const markComplete = (index: number) => {
+    if (track?.modules[index]?.rule === "manual")
+      setCompleted((old) => ({ ...old, [track.id + ":" + index]: true }));
+  };
+  const hasCloud = enrolled.some((t) => t.id === "cloud");
   const [changes, setChanges] = useState<Changes>({});
   const [comments, setComments] = useState<Record<string, string[]>>({});
   const comment = (key: string, text: string) =>
@@ -130,6 +130,13 @@ export default function ParticipantShell({
               Dashboard
             </Link>
             <Link
+              href="/discover"
+              aria-current={path.startsWith("/discover") ? "page" : undefined}
+            >
+              <Compass />
+              Tracks
+            </Link>
+            <Link
               href="/tracks"
               aria-current={path.startsWith("/tracks") ? "page" : undefined}
             >
@@ -145,16 +152,22 @@ export default function ParticipantShell({
               onClick={() =>
                 show(
                   "Upcoming Deadlines",
-                  <Deadlines
-                    today={today}
-                    track={{
-                      ...track,
-                      deadlines: track.deadlines.filter(
-                        (d) => !changes[activityPath(track, d.module)]?.file,
-                      ),
-                    }}
-                    close={() => setModal(null)}
-                  />,
+                  !enrolled.length
+                    ? "Enroll in a track to see upcoming deadlines."
+                    : enrolled.map((track) => (
+                        <Deadlines
+                          key={track.id}
+                          today={today}
+                          track={{
+                            ...track,
+                            deadlines: track.deadlines.filter(
+                              (d) =>
+                                !changes[activityPath(track, d.module)]?.file,
+                            ),
+                          }}
+                          close={() => setModal(null)}
+                        />
+                      )),
                 )
               }
             >
@@ -171,12 +184,15 @@ export default function ParticipantShell({
             variant="ghost"
             className="bell"
             onClick={() => {
-              show("Notifications", announcement);
+              show(
+                "Notifications",
+                hasCloud ? announcement : "No new notifications.",
+              );
               banner(false);
             }}
           >
             <Bell size={21} />
-            {visible && <i />}
+            {hasCloud && visible && <i />}
           </Button>
           <Menu.Root>
             <Menu.Trigger
@@ -207,11 +223,11 @@ export default function ParticipantShell({
       </div>{" "}
       <Participant.Provider
         value={{
-          track: withChanges(track, changes),
+          track: track && withChanges(track, changes),
           enrolled,
           markComplete,
           select,
-          visible,
+          visible: hasCloud && visible,
           banner,
           show,
           comments,

@@ -1,8 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./member";
 test("participant manages a local activity submission", async ({ page }) => {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.goto("/tracks/cloud");
+  await page.goto("/tracks/cloud?module=8");
   await page
     .getByRole("link", { name: /Workshop activity · Introduction/ })
     .click();
@@ -43,28 +43,27 @@ test("participant manages a local activity submission", async ({ page }) => {
   await page.getByRole("link", { name: /EC2 Instance Deployment/ }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.goto("/tracks/cloud/activities/7");
-  await expect(page.getByText("Submitted for grading")).toBeVisible();
+  await expect(page.getByText("No submission yet")).toBeVisible();
   if (process.env.CAPTURE) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.screenshot({ path: "/tmp/act.png", fullPage: true });
   }
 });
 
-test("workshop progress distinguishes revision requests from graded work", async ({
+test("new memberships have no inherited grades or revision requests", async ({
   page,
 }) => {
-  await page.goto("/tracks/web/activities/2");
-  const progress = page.getByRole("region", { name: "Workshop progress" });
-  await expect(progress.getByText("Needs revision")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Edit submission" }),
-  ).toBeVisible();
-  await page.goto("/tracks/cloud/activities/6");
-  await expect(progress.getByText("95%")).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Mentor feedback" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /Edit submission|Remove submission/ }),
-  ).toHaveCount(0);
+  for (const path of [
+    "/tracks/web/activities/2",
+    "/tracks/cloud/activities/6",
+  ]) {
+    await page.goto(path);
+    await expect(page.getByText("No submission yet")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Mentor feedback" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Add submission" }),
+    ).toBeVisible();
+  }
 });

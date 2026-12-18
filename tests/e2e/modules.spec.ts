@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./member";
 test("open AWS resources without changing Aquila progress", async ({
   page,
   context,
@@ -7,7 +7,9 @@ test("open AWS resources without changing Aquila progress", async ({
     route.fulfill({ body: "Course" }),
   );
   await page.goto("/tracks/cloud");
-  await page.getByRole("button", { name: /Cloud fundamentals/ }).click();
+  await page
+    .getByRole("button", { name: /Introduction to Amazon EC2/ })
+    .click();
   const popup = page.waitForEvent("popup");
   await page
     .getByRole("link", { name: /AWS Cloud Practitioner Essentials/ })
@@ -26,7 +28,7 @@ test("open AWS resources without changing Aquila progress", async ({
     "href",
     "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html",
   );
-  await expect(page.getByText("7 of 10 modules completed")).toBeVisible();
+  await expect(page.getByText("0 of 10 modules completed")).toBeVisible();
   for (const width of [1280, 1366, 1440, 1536, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -49,12 +51,12 @@ test("manual progress follows the participant between pages", async ({
 }) => {
   await page.goto("/tracks/web/modules/4");
   await page.getByRole("button", { name: "Mark as completed" }).click();
-  await expect(page.getByText("3 of 5 modules completed")).toBeVisible();
+  await expect(page.getByText("1 of 5 modules completed")).toBeVisible();
   await page
     .getByRole("link", { name: "Web Development", exact: true })
     .click();
-  await expect(page.getByText(/3 of 5 modules completed/)).toBeVisible();
+  await expect(page.getByText(/1 of 5 modules completed/)).toBeVisible();
   await page.getByRole("link", { name: "Dashboard" }).click();
-  await expect(page.getByText("3 of 5 modules completed")).toBeVisible();
+  await expect(page.getByText("1 of 5 modules completed")).toBeVisible();
   expect((await page.goto("/tracks/web/modules/99"))?.status()).toBe(404);
 });

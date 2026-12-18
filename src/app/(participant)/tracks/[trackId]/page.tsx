@@ -1,10 +1,9 @@
-import { notFound } from "next/navigation";
-import { tracks } from "@/data/mock/tracks";
+import { requireMembership } from "@/features/tracks/enrollment";
 import Course from "@/features/tracks/course";
 type Props = { params: Promise<{ trackId: string }> };
 async function getTrack({ params }: Props) {
   const { trackId } = await params;
-  return tracks.find((t) => t.id === trackId) ?? notFound();
+  return requireMembership(trackId);
 }
 export async function generateMetadata(props: Props) {
   return { title: (await getTrack(props)).name + " | Aquila" };
