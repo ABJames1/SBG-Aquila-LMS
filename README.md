@@ -41,10 +41,10 @@ Open a workshop activity inside a module, or follow a deadline or submission. Fo
 
 The demo keeps selected files and comments in memory while navigating the participant pages. Refreshing clears changes. Files never leave the browser. Graded submissions are read-only. Submission edits do not award grades or change module completion.
 
-## Module viewer
+## Module resources
 
-Open **My Tracks → Cloud Computing → Introduction to Amazon EC2 → Read lesson** or visit `/tracks/cloud/modules/8` to try the diagram, CLI example, silent walkthrough and downloadable PDFs. Module 4 includes an embedded PDF with a download option.
+Open **My Tracks → Cloud Computing → Cloud fundamentals** for AWS Cloud Practitioner Essentials. Select a resource to study in a new tab or choose **Module details** for the workshop and completion requirements.
 
-To try manual completion, visit `/tracks/web/modules/4`. Progress follows you between participant pages until refresh. Submission and approval requirements still use sample data.
+AWS Skill Builder may require sign-in. Other links include AWS documentation, MDN and React. Opening a resource does not verify completion or award certification. Aquila tracks manual completion, submissions and mentor approval independently. Demo changes reset on refresh.
 
-![EC2 lesson in the participant module viewer](docs/module-viewer.webp)
+![Module details](docs/module-viewer.webp)

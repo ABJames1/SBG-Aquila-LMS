@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Download,
 } from "lucide-react";
+import { resources } from "@/data/mock/lessons";
 import { curriculum } from "@/data/mock/curriculum";
 import type { Track } from "@/data/mock/tracks";
 import { metrics } from "../dashboard/metrics";
@@ -72,9 +73,23 @@ function Lessons({ track: t, focus }: { track: Track; focus: number }) {
             <Accordion.Content className={styles.content}>
               {m ? (
                 <>
+                  <a
+                    href={resources[t.id][index - 1].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink />
+                    <div>
+                      <strong>{resources[t.id][index - 1].title}</strong>
+                      <p>
+                        {resources[t.id][index - 1].provider} · Opens in a new
+                        tab
+                      </p>
+                    </div>
+                  </a>
                   <Link href={`/tracks/${t.id}/modules/${index}`}>
                     <BookOpen />
-                    <strong>Read lesson · {m.title}</strong>
+                    <strong>Module details · {m.title}</strong>
                     <ChevronRight className="ml-auto" />
                   </Link>
                   <Link href={activityPath(t, index)}>
