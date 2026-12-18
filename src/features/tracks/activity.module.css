@@ -1,138 +1,261 @@
 .page {
-  max-width: 1340px;
-  padding-block: 32px 56px;
+  max-width: 1370px;
+  padding-block: 26px 56px;
 }
-.crumb,
-.brief div,
+.back,
+.page h2,
 .actions,
-.actions span,
 .editor,
-.file {
+.file,
+.note,
+.grade,
+.steps small,
+.comments summary,
+.empty {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.crumb {
-  color: var(--muted);
-}
-.crumb a,
-.file,
-.box summary {
-  color: var(--blue);
+.back {
+  width: fit-content;
   font-weight: 550;
-  cursor: pointer;
+  color: var(--blue);
 }
-.crumb a:hover,
+.back:hover,
 .file:hover,
-.box summary:hover {
+.hero a:hover {
   text-decoration: underline;
 }
-.crumb svg {
-  width: 15px;
+.hero {
+  background:
+    url("/sky.svg") no-repeat right center/auto 100%,
+    linear-gradient(110deg, #e1f2ff 30%, #87c1ff);
+  padding: 24px 32px;
+  border: 1px solid #c5e2ff;
+  border-radius: 18px;
+  margin: 18px 0 24px;
 }
-.page h1 {
-  font-size: 31px;
-  margin: 10px 0 14px;
+.hero a {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  font-size: 12px;
+  color: #1453a2;
 }
-.page h2 {
-  font-size: 22px;
-  margin: 24px 0 12px;
+.hero h1 {
+  font-size: 32px;
+  margin-top: 4px;
+  line-height: 1.3;
+  max-width: 62%;
 }
-.brief {
-  background: linear-gradient(105deg, #e7f3ff, #f1f8ff);
-  border-color: #c9e1fc;
-  padding: 19px 24px;
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(335px, 30%, 390px);
+  gap: 24px;
+  align-items: start;
 }
-.brief div + div {
-  margin-top: 6px;
+.workspace {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
-.brief svg {
-  width: 18px;
+.page section {
+  padding: 26px 28px;
+}
+.page h2 svg,
+.comments summary svg,
+.grade svg,
+.due svg {
   color: var(--blue);
+  width: 21px;
 }
-.brief b {
-  min-width: 62px;
+.instructions,
+.feedback p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #354e6c;
+  margin-top: 10px;
 }
-.brief p {
-  margin-top: 14px;
-  border-top: 1px solid #ccdef2;
-  padding-top: 14px;
-  color: var(--ink);
-  line-height: 1.65;
+.work {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 22px;
 }
-.actions,
+.attachment,
+.empty,
 .editor {
-  margin: 18px 0;
-  gap: 12px;
+  padding: 18px 20px;
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f7faff;
 }
-.actions span {
-  font-size: 13px;
-  color: var(--muted);
+.file {
+  width: 100%;
+  font-size: 15px;
+  color: var(--blue);
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.file svg {
+  flex-shrink: 0;
+}
+.file svg:last-child {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+}
+.attachment small {
+  margin-left: 28px;
+}
+.empty {
+  border: 1px dashed #90bcf6;
+  gap: 18px;
+  padding-block: 26px;
+}
+.empty > svg {
+  color: #2875df;
+}
+.empty button {
   margin-left: auto;
 }
-.editor,
-.box {
-  background: white;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  overflow: hidden;
+.actions {
+  margin-top: 16px;
+  gap: 16px;
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 18px;
+  gap: 7px;
 }
 .editor {
-  padding: 18px 22px;
+  flex-wrap: wrap;
 }
-.editor label,
-.editor strong {
+.editor strong,
+.editor label {
   margin-right: auto;
-  font-weight: 600;
 }
 .editor input {
   display: block;
   margin-top: 8px;
-  font-weight: 400;
 }
 .editor input::file-selector-button {
-  background: #e8f3ff;
-  color: var(--blue);
-  border-radius: 6px;
-  padding: 6px 12px;
-  margin-right: 12px;
   cursor: pointer;
+  color: var(--blue);
+  background: #e1efff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-right: 8px;
 }
-.box table {
-  margin: 0;
-  font-size: 14px;
-  table-layout: fixed;
-}
-.box th,
-.box td {
-  padding: 15px 24px;
+.page .comments {
+  padding-block: 19px;
   overflow-wrap: anywhere;
 }
-.box th {
-  width: 235px;
-  color: var(--ink);
+.comments summary {
+  cursor: pointer;
+  font-size: 16px;
   font-weight: 600;
-  border-right: 1px solid var(--border);
-  vertical-align: top;
-  background: #f8fbff;
+  list-style: none;
 }
-.box tr:last-child > * {
-  border-bottom: none;
+.comments summary:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+  margin-left: auto;
 }
-.box input {
+.comments details[open] summary:after {
+  transform: rotate(225deg);
+}
+.comments input {
   border: 1px solid #c9daed;
   padding: 9px 12px;
   flex: 1;
   border-radius: 8px;
 }
-.status {
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 20px;
-  background: #e5f1ff;
-  color: #1455aa;
-  padding: 5px 12px;
+.steps {
+  margin: 24px 0;
 }
-.file {
-  text-align: left;
+.steps > div {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+.steps > div:not(:last-child) {
+  padding-bottom: 28px;
+}
+.steps > div:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 14px;
+  border-left: 2px dashed #d4dfef;
+}
+.steps [data-state="done"]:not(:last-child):before {
+  border-left: 2px solid #9bdcca;
+}
+.steps span {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eef3fa;
+  color: var(--muted);
+  font-weight: 650;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.steps span svg {
+  width: 16px;
+  stroke-width: 3;
+}
+.steps [data-state="current"] span {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 0 0 4px #e6f2ff;
+}
+.steps [data-state="done"] span {
+  background: #d6f8ee;
+  color: #087658;
+}
+.steps [data-state="revision"] span {
+  background: #fff0c7;
+  color: #814800;
+}
+.steps small {
+  font-size: 13px;
+  gap: 5px;
+}
+.onTime {
+  color: #097354;
+}
+.late {
+  color: #b42d29;
+}
+.due {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: #edf5ff;
+  border-radius: 12px;
+}
+.due p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #385373;
+}
+.grade {
+  padding-top: 20px;
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+.grade strong {
+  margin-left: auto;
 }

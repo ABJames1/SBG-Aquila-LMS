@@ -19,13 +19,11 @@ test("participant manages a local activity submission", async ({ page }) => {
     ["Edit submission", "second.txt"],
   ]) {
     await button(action).click();
-    await page
-      .locator("input[type=file]")
-      .setInputFiles({
-        name,
-        mimeType: "text/plain",
-        buffer: Buffer.from("test"),
-      });
+    await page.locator("input[type=file]").setInputFiles({
+      name,
+      mimeType: "text/plain",
+      buffer: Buffer.from("test"),
+    });
     await button("Save changes").click();
     await expect(button(name)).toBeVisible();
   }
@@ -50,4 +48,23 @@ test("participant manages a local activity submission", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.screenshot({ path: "/tmp/act.png", fullPage: true });
   }
+});
+
+test("workshop progress distinguishes revision requests from graded work", async ({
+  page,
+}) => {
+  await page.goto("/tracks/web/activities/2");
+  const progress = page.getByRole("region", { name: "Workshop progress" });
+  await expect(progress.getByText("Needs revision")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Edit submission" }),
+  ).toBeVisible();
+  await page.goto("/tracks/cloud/activities/6");
+  await expect(progress.getByText("95%")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Mentor feedback" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Edit submission|Remove submission/ }),
+  ).toHaveCount(0);
 });

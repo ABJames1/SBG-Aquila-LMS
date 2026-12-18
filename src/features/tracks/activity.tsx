@@ -2,7 +2,12 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import {
-  ChevronRight,
+  ArrowLeft,
+  Check,
+  BookOpen,
+  MessageSquare,
+  CloudUpload,
+  Award,
   CalendarDays,
   Clock3,
   FileText,
@@ -20,7 +25,6 @@ import { activityPath, projectName, schedule } from "./attempts";
 import styles from "./activity.module.css";
 
 const format = new Intl.DateTimeFormat("en-PH", {
-  weekday: "long",
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -89,186 +93,235 @@ export default function Activity({
   const notes = comments[key] ?? [];
   const base = "/tracks/" + source.id;
   const grade = original?.grade;
+
+  const revision = original?.status === "Needs Revision";
+  const graded = grade !== undefined;
+  const status = graded
+    ? "Graded"
+    : revision
+      ? "Needs revision"
+      : submitted
+        ? "Submitted for grading"
+        : "No submission yet";
+  const course = curriculum[source.id];
+  const late = (submitted && modified ? modified : now) > due;
   return (
     <main className={styles.page}>
-      <div className={styles.crumb}>
-        <Link href="/tracks">My Tracks</Link>
-        <ChevronRight />
-        <Link href={base}>{source.name}</Link>
-        <ChevronRight />
-        <Link href={base + "#module-" + n}>Module {n}</Link>
-        <ChevronRight />
-        Activity
+      <Link className={styles.back} href={base + "#module-" + n}>
+        <ArrowLeft size={16} />
+        Back to {source.name}
+      </Link>
+      <div className={styles.hero}>
+        <Link href={base}>Module {n} · Workshop</Link>
+        <h1>{name}</h1>
       </div>
-      <h1>{name}</h1>
-      <section className={styles.brief}>
-        <div>
-          <CalendarDays />
-          <b>Opened</b>
-          {format.format(opened)} PHT
-        </div>
-        <div>
-          <Clock3 />
-          <b>Due</b>
-          {format.format(due)} PHT
-        </div>
-        <p>{curriculum[source.id].activities[n - 1]}</p>
-      </section>
-      <div className={styles.actions}>
-        {!mode && grade === undefined && (
-          <>
-            <Button onClick={() => setMode("edit")}>
-              {submitted ? <Pencil size={16} /> : <Upload size={17} />}
-              {submitted ? "Edit submission" : "Add submission"}
-            </Button>
-            {submitted && (
-              <Button
-                variant="outline"
-                className="text-red-700 border-red-200"
-                onClick={() => setMode("remove")}
-              >
-                <Trash2 size={16} />
-                Remove submission
-              </Button>
-            )}
-          </>
-        )}
-        <span>
-          <Info size={16} />
-          Demo only · Files and comments stay in this tab until reload.
-        </span>
-      </div>
-      {mode === "edit" && (
-        <form
-          className={styles.editor}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const file = (
-              e.currentTarget.elements.namedItem("work") as HTMLInputElement
-            ).files?.[0];
-            if (file) {
-              update(key, { file, modified: Date.now() });
-              setMode(null);
-            }
-          }}
-        >
-          <label>
-            {submitted
-              ? "Choose a replacement file"
-              : "Choose your project file"}
-            <input type="file" name="work" required />
-          </label>
-          <Button>Save changes</Button>
-          <Button type="button" variant="outline" onClick={() => setMode(null)}>
-            Cancel
-          </Button>
-        </form>
-      )}
-      {mode === "remove" && (
-        <div className={styles.editor}>
-          <strong>Remove this submission from the demo?</strong>
-          <Button
-            className="bg-red-700"
-            onClick={() => {
-              update(key, { file: null, modified: Date.now() });
-              setMode(null);
-            }}
-          >
-            Confirm removal
-          </Button>
-          <Button variant="outline" onClick={() => setMode(null)}>
-            Cancel
-          </Button>
-        </div>
-      )}
-      <h2>Submission status</h2>
-      <div className={styles.box}>
-        <table aria-label="Submission status">
-          <tbody>
-            <tr>
-              <th scope="row">Submission status</th>
-              <td aria-live="polite">
-                <span className={styles.status}>
-                  {original?.status === "Needs Revision"
-                    ? "Needs revision"
-                    : submitted
-                      ? "Submitted for grading"
-                      : "No submission yet"}
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Grading status</th>
-              <td>
-                {grade === undefined ? "Not graded" : "Graded · " + grade + "%"}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Time remaining</th>
-              <td>
-                {timing(due, submitted && modified ? modified : now, submitted)}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Last modified</th>
-              <td>
-                {submitted && modified ? format.format(modified) + " PHT" : "—"}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">File submissions</th>
-              <td>
-                {submitted ? (
+      <div className={styles.layout}>
+        <div className={styles.workspace}>
+          <section>
+            <h2>
+              <BookOpen />
+              Workshop brief
+            </h2>
+            <p className={styles.instructions}>{course.activities[n - 1]}</p>
+            <div className={styles.work}>
+              <h2>
+                <CloudUpload />
+                Your submission
+              </h2>
+              {submitted ? (
+                <div className={styles.attachment}>
                   <FileLink file={attempt?.file} name={name} />
-                ) : (
-                  "No files submitted"
-                )}
-              </td>
-            </tr>
-            {seeded?.remarks && (
-              <tr>
-                <th scope="row">Mentor feedback</th>
-                <td>{seeded.remarks}</td>
-              </tr>
-            )}
-            <tr>
-              <th scope="row">Submission comments</th>
-              <td>
-                <details>
-                  <summary>Comments ({notes.length})</summary>
-                  {notes.map((text, i) => (
-                    <p key={i} className="mt-3 whitespace-pre-wrap">
-                      <strong>Alex Santos · </strong>
-                      {text}
-                    </p>
-                  ))}
-                  <form
-                    className="flex gap-3 mt-4"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const input = e.currentTarget.elements.namedItem(
-                        "message",
-                      ) as HTMLInputElement;
-                      if (input.value.trim()) {
-                        comment(key, input.value.trim());
-                        input.value = "";
-                      }
+                  {modified && (
+                    <small>Last updated {format.format(modified)} PHT</small>
+                  )}
+                </div>
+              ) : (
+                !mode && (
+                  <div className={styles.empty}>
+                    <CloudUpload size={36} />
+                    <div>
+                      <strong>Ready to submit?</strong>
+                      <p>Choose a project file to preview your submission.</p>
+                    </div>
+                    <Button onClick={() => setMode("edit")}>
+                      <Upload size={17} />
+                      Add submission
+                    </Button>
+                  </div>
+                )
+              )}
+              {!mode && submitted && !graded && (
+                <div className={styles.actions}>
+                  <Button onClick={() => setMode("edit")}>
+                    <Pencil size={16} />
+                    Edit submission
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="text-red-700 hover:bg-red-50"
+                    onClick={() => setMode("remove")}
+                  >
+                    <Trash2 size={16} />
+                    Remove submission
+                  </Button>
+                </div>
+              )}
+              {mode === "edit" && (
+                <form
+                  className={styles.editor}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const file = (
+                      e.currentTarget.elements.namedItem(
+                        "work",
+                      ) as HTMLInputElement
+                    ).files?.[0];
+                    if (file) {
+                      update(key, { file, modified: Date.now() });
+                      setMode(null);
+                    }
+                  }}
+                >
+                  <label>
+                    {submitted
+                      ? "Choose a replacement file"
+                      : "Choose your project file"}
+                    <input type="file" name="work" required />
+                  </label>
+                  <Button>Save changes</Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setMode(null)}
+                  >
+                    Cancel
+                  </Button>
+                </form>
+              )}
+              {mode === "remove" && (
+                <div className={styles.editor}>
+                  <strong>Remove this submission from the demo?</strong>
+                  <Button
+                    className="bg-red-700"
+                    onClick={() => {
+                      update(key, { file: null, modified: Date.now() });
+                      setMode(null);
                     }}
                   >
-                    <input
-                      name="message"
-                      aria-label="Comment"
-                      placeholder="Write a comment"
-                      required
-                      maxLength={1000}
-                    />
-                    <Button>Add comment</Button>
-                  </form>
-                </details>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                    Confirm removal
+                  </Button>
+                  <Button variant="outline" onClick={() => setMode(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              )}
+
+              <div className={styles.note}>
+                <Info size={15} />
+                Demo only · Files and comments stay in this tab until reload.
+              </div>
+            </div>
+          </section>
+          {seeded?.remarks && (
+            <section className={styles.feedback}>
+              <h2>
+                <MessageSquare />
+                Mentor feedback
+              </h2>
+              <p>{seeded.remarks}</p>
+            </section>
+          )}
+          <section className={styles.comments}>
+            <details>
+              <summary>
+                <MessageSquare />
+                Comments ({notes.length})
+              </summary>
+              {notes.map((text, i) => (
+                <p key={i} className="mt-3 whitespace-pre-wrap">
+                  <strong>Alex Santos · </strong>
+                  {text}
+                </p>
+              ))}
+              <form
+                className="flex gap-3 mt-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const input = e.currentTarget.elements.namedItem(
+                    "message",
+                  ) as HTMLInputElement;
+                  if (input.value.trim()) {
+                    comment(key, input.value.trim());
+                    input.value = "";
+                  }
+                }}
+              >
+                <input
+                  name="message"
+                  aria-label="Comment"
+                  placeholder="Write a comment"
+                  required
+                  maxLength={1000}
+                />
+                <Button>Add comment</Button>
+              </form>
+            </details>
+          </section>
+        </div>
+        <section aria-label="Workshop progress">
+          <h2>Workshop progress</h2>
+          <div className={styles.steps}>
+            <div data-state="done">
+              <span>
+                <Check />
+              </span>
+              <div>
+                <strong>Workshop opened</strong>
+                <small>{format.format(opened)} PHT</small>
+              </div>
+            </div>
+            <div
+              data-state={
+                revision ? "revision" : submitted ? "done" : "current"
+              }
+            >
+              <span>{submitted && !revision ? <Check /> : 2}</span>
+              <div>
+                <strong aria-live="polite">{status}</strong>
+                <small className={late ? styles.late : styles.onTime}>
+                  <Clock3 size={14} />
+                  {timing(
+                    due,
+                    submitted && modified ? modified : now,
+                    submitted,
+                  )}
+                </small>
+              </div>
+            </div>
+            <div
+              data-state={
+                graded ? "done" : submitted && !revision ? "current" : "waiting"
+              }
+            >
+              <span>{graded ? <Check /> : 3}</span>
+              <div>
+                <strong>Mentor review</strong>
+                <small>{course.mentor}</small>
+              </div>
+            </div>
+          </div>
+          <div className={styles.due}>
+            <CalendarDays />
+            <div>
+              <strong>Due date</strong>
+              <p>{format.format(due)} PHT</p>
+            </div>
+          </div>
+          <div className={styles.grade}>
+            <Award />
+            Grade<strong>{graded ? grade + "%" : "Not graded"}</strong>
+          </div>
+        </section>
       </div>
     </main>
   );
