@@ -44,7 +44,7 @@ test("find, open and explore a specialized track", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.getByRole("navigation").getByText("Dashboard").click();
   await link("Continue Learning").click();
-  await expect(page.locator("#module-8")).toBeInViewport();
+  await expect(page).toHaveURL(/cloud\/modules\/8$/);
   await page.goto("/tracks/ai");
   await expect(page.getByText(/3 of 3 modules/)).toBeVisible();
   expect(errors).toEqual([]);
@@ -70,12 +70,8 @@ test("roadmap stays inside the selected track", async ({ page }) => {
   await page.getByRole("button", { name: /Virtual private clouds/ }).click();
   await expect(page.getByText("Under Review")).toBeVisible();
   await page.getByRole("link", { name: "View module" }).click();
-  await expect(page.getByRole("tab", { name: "Modules" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await expect(page.locator("#module-7")).toHaveAttribute("data-state", "open");
-  await tab.click();
+  await expect(page).toHaveURL(/cloud\/modules\/7$/);
+  await page.goBack();
   await page.getByRole("link", { name: "Open activity" }).click();
   await expect(page).toHaveURL(/cloud\/activities\/8$/);
   await page.goBack();

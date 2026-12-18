@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Tabs, Accordion } from "radix-ui";
 import {
+  BookOpen,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -71,6 +72,11 @@ function Lessons({ track: t, focus }: { track: Track; focus: number }) {
             <Accordion.Content className={styles.content}>
               {m ? (
                 <>
+                  <Link href={`/tracks/${t.id}/modules/${index}`}>
+                    <BookOpen />
+                    <strong>Read lesson · {m.title}</strong>
+                    <ChevronRight className="ml-auto" />
+                  </Link>
                   <Link href={activityPath(t, index)}>
                     <NotebookText />
                     <div>
@@ -143,7 +149,7 @@ export default function Course({ track: t }: { track: Track }) {
   const number = Number(params.get("module"));
   const focus = t.modules[number - 1] ? number : 0;
 
-  const { done, total, percent } = metrics(t);
+  const { done, total, percent } = metrics(track);
   return (
     <main className={styles.page}>
       <div className="flex items-center gap-2 text-slate-600">
@@ -184,7 +190,7 @@ export default function Course({ track: t }: { track: Track }) {
           ))}
         </Tabs.List>
         <Tabs.Content value="Modules">
-          <Lessons key={focus} track={t} focus={focus} />
+          <Lessons key={focus} track={track} focus={focus} />
         </Tabs.Content>
         <Tabs.Content value="Roadmap">
           <Roadmap track={track} />

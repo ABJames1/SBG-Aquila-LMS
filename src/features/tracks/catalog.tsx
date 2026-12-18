@@ -11,7 +11,8 @@ import {
   List,
   BookOpen,
 } from "lucide-react";
-import { tracks, type Track } from "@/data/mock/tracks";
+import { useParticipant } from "../dashboard/participant-shell";
+import { type Track } from "@/data/mock/tracks";
 import { curriculum } from "@/data/mock/curriculum";
 import { metrics } from "../dashboard/metrics";
 import styles from "./tracks.module.css";
@@ -60,7 +61,8 @@ export default function Catalog() {
   const [filter, setFilter] = useState("All tracks");
   const [sort, setSort] = useState("name");
   const [list, setList] = useState(false);
-  const results = tracks
+  const { enrolled } = useParticipant();
+  const results = enrolled
     .filter(
       (t) =>
         t.name.toLowerCase().includes(query.trim().toLowerCase()) &&
