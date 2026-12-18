@@ -164,6 +164,7 @@ export default function Course({ track: t }: { track: Track }) {
   const number = Number(params.get("module"));
   const focus = t.modules[number - 1] ? number : 0;
 
+  if (!track || track.id !== t.id) return null;
   const { done, total, percent } = metrics(track);
   return (
     <main className={styles.page}>

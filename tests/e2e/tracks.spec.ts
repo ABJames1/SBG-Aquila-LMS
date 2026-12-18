@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./member";
 test("find, open and explore a specialized track", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -19,7 +19,7 @@ test("find, open and explore a specialized track", async ({ page }) => {
   await desktop("catalog");
   await page.getByLabel("Track status").selectOption("Completed");
   await expect(link("Cloud Computing")).toHaveCount(0);
-  await expect(link("AI & Machine Learning")).toBeVisible();
+  await expect(link("AI & Machine Learning")).toHaveCount(0);
   await page.getByRole("searchbox").fill("cloud");
   await button("Clear filters").click();
   await button("List view").click();
@@ -37,16 +37,12 @@ test("find, open and explore a specialized track", async ({ page }) => {
   await page.getByRole("tab", { name: "Participants" }).click();
   await expect(page.getByText("Mika Reyes")).toBeVisible();
   await page.getByRole("tab", { name: "Grades" }).click();
-  await page
-    .getByRole("link", { name: "S3 Static Website", exact: true })
-    .click();
-  await expect(page.getByText(/Clear deployment/)).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page.getByText("No submissions yet.")).toBeVisible();
   await page.getByRole("navigation").getByText("Dashboard").click();
   await link("Continue Learning").click();
-  await expect(page).toHaveURL(/cloud\/modules\/8$/);
+  await expect(page).toHaveURL(/cloud\/modules\/1$/);
   await page.goto("/tracks/ai");
-  await expect(page.getByText(/3 of 3 modules/)).toBeVisible();
+  await expect(page.getByText(/0 of 3 modules/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -55,6 +51,9 @@ test("roadmap stays inside the selected track", async ({ page }) => {
   const tab = page.getByRole("tab", { name: "Roadmap" });
   await tab.click();
   await expect(page.getByRole("listitem")).toHaveCount(10);
+  await page
+    .getByRole("button", { name: /Introduction to Amazon EC2/ })
+    .click();
   await expect(
     page.getByRole("button", { name: /Introduction to Amazon EC2/ }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -68,17 +67,17 @@ test("roadmap stays inside the selected track", async ({ page }) => {
       await page.screenshot({ path: "/tmp/roadmap.png", fullPage: true });
   }
   await page.getByRole("button", { name: /Virtual private clouds/ }).click();
-  await expect(page.getByText("Under Review")).toBeVisible();
+  await expect(page.getByText("Under Review")).toHaveCount(0);
   await page.getByRole("link", { name: "View module" }).click();
   await expect(page).toHaveURL(/cloud\/modules\/7$/);
   await page.goBack();
   await page.getByRole("link", { name: "Open activity" }).click();
-  await expect(page).toHaveURL(/cloud\/activities\/8$/);
+  await expect(page).toHaveURL(/cloud\/activities\/1$/);
   await page.goBack();
   await expect(tab).toHaveAttribute("aria-selected", "true");
   await page.goto("/tracks/ai?tab=roadmap");
   await expect(page.getByRole("listitem")).toHaveCount(3);
   await expect(
     page.getByText("All required milestones completed."),
-  ).toBeVisible();
+  ).toHaveCount(0);
 });

@@ -236,3 +236,6 @@
 .content a:hover {
   text-decoration: underline;
 }
+.card {
+  background: white;
+}

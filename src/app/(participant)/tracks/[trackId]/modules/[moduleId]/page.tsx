@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { tracks } from "@/data/mock/tracks";
+import { requireMembership } from "@/features/tracks/enrollment";
 import Viewer from "@/features/modules/viewer";
 type Props = { params: Promise<{ trackId: string; moduleId: string }> };
 async function moduleInfo({ params }: Props) {
   const { trackId, moduleId } = await params;
   const n = Number(moduleId);
-  const lesson = tracks.find((t) => t.id === trackId)?.modules[n - 1];
+  const lesson = (await requireMembership(trackId)).modules[n - 1];
   if (!lesson || String(n) !== moduleId) notFound();
   return { title: lesson.title, n, trackId };
 }

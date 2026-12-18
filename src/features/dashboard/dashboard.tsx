@@ -6,13 +6,13 @@ import { Search, Megaphone, X } from "lucide-react";
 import { metrics } from "./metrics";
 import { useParticipant } from "./participant-shell";
 import { Button } from "@/components/ui/button";
-import { tracks, announcement, type Track } from "@/data/mock/tracks";
+import { announcement, type Track } from "@/data/mock/tracks";
 import { ActiveTrack, TrackOverview, Submissions } from "./panels";
 function SearchBox({ select }: { select: (t: Track) => void }) {
   const router = useRouter();
   const [query, set] = useState("");
-  const results = tracks
-    .flatMap((t) =>
+  const results = useParticipant()
+    .enrolled.flatMap((t) =>
       [t.name, ...t.modules.map((m) => m.title)].map((title, index) => ({
         title,
         t,
@@ -58,8 +58,22 @@ function SearchBox({ select }: { select: (t: Track) => void }) {
     </div>
   );
 }
+import EmptyTracks from "../tracks/empty";
 export default function Dashboard() {
-  const { track, enrolled, select, visible, banner } = useParticipant();
+  const { track } = useParticipant();
+  if (!track)
+    return (
+      <main>
+        <header>
+          <h1>Welcome, Alex!</h1>
+        </header>
+        <EmptyTracks />
+      </main>
+    );
+  return <EnrolledDashboard track={track} />;
+}
+function EnrolledDashboard({ track }: { track: Track }) {
+  const { enrolled, select, visible, banner } = useParticipant();
   const { current } = metrics(track);
   return (
     <main>
@@ -96,6 +110,10 @@ export default function Dashboard() {
           {["In Progress", "Completed"].map((label, i) => (
             <button
               key={label}
+              disabled={
+                !enrolled.some((t) => Number(metrics(t).current < 0) === i)
+              }
+              className="disabled:opacity-50"
               aria-pressed={Number(current < 0) === i}
               onClick={() => {
                 const next = enrolled.find(

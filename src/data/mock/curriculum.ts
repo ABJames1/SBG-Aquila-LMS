@@ -1,6 +1,8 @@
 export const curriculum: Record<
   string,
   {
+    code: string;
+    topics: string[];
     lead: string;
     coLead: string;
     mentor: string;
@@ -11,6 +13,15 @@ export const curriculum: Record<
   }
 > = {
   cloud: {
+    code: "CC-001",
+    topics: [
+      "Cloud fundamentals and AWS Regions",
+      "Shared responsibility and pricing",
+      "Identity and access management",
+      "Amazon S3 and static websites",
+      "Virtual networks and EC2 instances",
+      "Load balancing and architecture design",
+    ],
     lead: "Mika Reyes",
     coLead: "Luis Cruz",
     mentor: "Sam Flores",
@@ -34,6 +45,14 @@ export const curriculum: Record<
     ],
   },
   web: {
+    code: "WD-001",
+    topics: [
+      "Semantic HTML",
+      "Responsive layouts with CSS",
+      "Form validation with JavaScript",
+      "Reusable React components",
+      "Building and publishing a portfolio",
+    ],
     lead: "Paolo Lim",
     coLead: "Ana Garcia",
     mentor: "Jules Ramos",
@@ -50,12 +69,19 @@ export const curriculum: Record<
     ],
   },
   ai: {
+    code: "ML-001",
+    topics: [
+      "Preparing data and handling missing values",
+      "Splitting training and test data",
+      "Training a classifier",
+      "Measuring precision and recall",
+    ],
     lead: "Dani Tan",
     coLead: "Kai Lopez",
     mentor: "Bea Santos",
     summary:
       "Prepare a dataset, train a classifier and interpret predictions with evaluation metrics.",
-    notice: "Model evaluation feedback is available in Grades.",
+    notice: "Bring your confusion matrix to the model evaluation workshop.",
     guide: "https://scikit-learn.org/stable/getting_started.html",
     activities: [
       "Inspect missing values and split the data before preprocessing.",

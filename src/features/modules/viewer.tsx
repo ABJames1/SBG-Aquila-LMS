@@ -30,6 +30,7 @@ export default function Viewer({
   const { track, markComplete } = useParticipant();
   const resource = resources[trackId][n - 1];
   const course = curriculum[trackId];
+  if (!track) return null;
   const item = track.modules[n - 1];
   if (!item || track.id !== trackId) return null;
   const base = "/tracks/" + trackId;
