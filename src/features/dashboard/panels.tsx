@@ -12,7 +12,8 @@ import {
 import { PieChart, Pie } from "recharts";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { type Track, type Submission } from "@/data/mock/tracks";
+import { type Track } from "@/data/mock/tracks";
+import { activityPath, schedule } from "../tracks/attempts";
 import { metrics } from "./metrics";
 export function TrackIcon({ id }: { id: string }) {
   const Icon = id === "cloud" ? Cloud : id === "web" ? CodeXml : BrainCircuit;
@@ -163,24 +164,24 @@ export function Timeline({
 export function Deadlines({
   today,
   track,
-  open,
+  close,
 }: {
   track: Track;
   today: string;
-  open: (name: string, days: number) => void;
+  close: () => void;
 }) {
   return (
     <div>
       <strong>{track.name}</strong>
       {!track.deadlines.length && <p>No upcoming deadlines.</p>}
       {track.deadlines.map((d) => {
-        const date = new Date(today);
-        date.setUTCDate(date.getUTCDate() + d.days);
+        const date = new Date(schedule(track, d.module, today).due);
         return (
-          <button
+          <Link
+            href={activityPath(track, d.module)}
             key={d.name}
             className="deadline"
-            onClick={() => open(d.name, d.days)}
+            onClick={close}
           >
             <span>
               {date.toLocaleString("en-US", {
@@ -194,19 +195,13 @@ export function Deadlines({
               <small>Due in {d.days} days</small>
             </div>
             <ChevronRight size={16} className="ml-auto" />
-          </button>
+          </Link>
         );
       })}
     </div>
   );
 }
-export function Submissions({
-  track,
-  open,
-}: {
-  track: Track;
-  open: (s: Submission) => void;
-}) {
+export function Submissions({ track }: { track: Track }) {
   return (
     <section id="assignments">
       <h2>Recent Submissions</h2>
@@ -223,7 +218,12 @@ export function Submissions({
             {track.submissions.map((s) => (
               <tr key={s.name}>
                 <td>
-                  <button onClick={() => open(s)}>{s.name}</button>
+                  <Link
+                    className="font-semibold hover:underline"
+                    href={activityPath(track, s.module)}
+                  >
+                    {s.name}
+                  </Link>
                   <small>{track.name}</small>
                 </td>
                 <td>{s.date}</td>
@@ -234,12 +234,13 @@ export function Submissions({
                 </td>
                 <td>{s.grade === undefined ? "—" : s.grade + "%"}</td>
                 <td>
-                  <Button
-                    variant="ghost"
-                    aria-label={"View " + s.name}
-                    onClick={() => open(s)}
-                  >
-                    <ChevronRight size={17} />
+                  <Button variant="ghost" asChild>
+                    <Link
+                      aria-label={"View " + s.name}
+                      href={activityPath(track, s.module)}
+                    >
+                      <ChevronRight size={17} />
+                    </Link>
                   </Button>
                 </td>
               </tr>

@@ -37,7 +37,9 @@ test("find, open and explore a specialized track", async ({ page }) => {
   await page.getByRole("tab", { name: "Participants" }).click();
   await expect(page.getByText("Mika Reyes")).toBeVisible();
   await page.getByRole("tab", { name: "Grades" }).click();
-  await button("S3 Static Website").click();
+  await page
+    .getByRole("link", { name: "S3 Static Website", exact: true })
+    .click();
   await expect(page.getByText(/Clear deployment/)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("navigation").getByText("Dashboard").click();

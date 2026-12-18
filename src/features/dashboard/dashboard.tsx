@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Search, Megaphone, X } from "lucide-react";
 import { metrics } from "./metrics";
@@ -77,7 +78,9 @@ export default function Dashboard() {
             <Megaphone size={23} />
           </span>
           <div>
-            <strong>Cloud Computing Workshop</strong>
+            <Link href="/tracks/cloud/activities/8" className="hover:underline">
+              <strong>Cloud Computing Workshop</strong>
+            </Link>
             <p>{announcement}</p>
           </div>
           <Button
@@ -111,26 +114,7 @@ export default function Dashboard() {
         <div id="progress">
           <TrackOverview track={track} />
         </div>
-        <Submissions
-          track={track}
-          open={(s) =>
-            show(
-              s.name,
-              <>
-                <strong>{track.name}</strong>
-                <p>
-                  Submitted {s.date} · {s.status}
-                </p>
-                <p>
-                  Grade · {s.grade === undefined ? "Pending" : s.grade + "%"}
-                </p>
-                <p className="mt-4">
-                  {s.remarks ?? "Waiting for mentor feedback."}
-                </p>
-              </>,
-            )
-          }
-        />
+        <Submissions track={track} />
       </div>
     </main>
   );

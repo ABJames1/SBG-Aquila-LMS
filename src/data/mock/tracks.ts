@@ -1,4 +1,5 @@
 export type Submission = {
+  module: number;
   name: string;
   date: string;
   status: "Under Review" | "Approved" | "Needs Revision" | "Submitted";
@@ -11,7 +12,7 @@ export type Track = {
   modules: { title: string; required: boolean; completed: boolean }[];
   description: string;
   submissions: Submission[];
-  deadlines: { name: string; days: number }[];
+  deadlines: { module: number; name: string; days: number }[];
 };
 function modules(names: string[], count: number) {
   return names.map((title, i) => ({
@@ -42,8 +43,14 @@ export const tracks: Track[] = [
     description:
       "Learn how to launch, configure, and manage virtual servers in AWS.",
     submissions: [
-      { name: "VPC Network Setup", date: "Dec 12", status: "Under Review" },
       {
+        module: 7,
+        name: "VPC Network Setup",
+        date: "Dec 12",
+        status: "Under Review",
+      },
+      {
+        module: 6,
         name: "S3 Static Website",
         date: "Dec 08",
         status: "Approved",
@@ -52,6 +59,7 @@ export const tracks: Track[] = [
           "Clear deployment steps. Include screenshots of your bucket policy next time.",
       },
       {
+        module: 5,
         name: "IAM Access Policies",
         date: "Dec 03",
         status: "Approved",
@@ -61,8 +69,8 @@ export const tracks: Track[] = [
       },
     ],
     deadlines: [
-      { name: "EC2 Instance Deployment", days: 3 },
-      { name: "Load Balancer Lab", days: 7 },
+      { module: 8, name: "EC2 Instance Deployment", days: 3 },
+      { module: 9, name: "Load Balancer Lab", days: 7 },
     ],
   },
   {
@@ -81,13 +89,14 @@ export const tracks: Track[] = [
     description: "Use events and functions to make your web pages interactive.",
     submissions: [
       {
+        module: 2,
         name: "Responsive landing page",
         date: "Dec 11",
         status: "Needs Revision",
         remarks: "Please fix the header overflow at tablet widths.",
       },
     ],
-    deadlines: [{ name: "Interactive form", days: 5 }],
+    deadlines: [{ module: 3, name: "Interactive form", days: 5 }],
   },
   {
     id: "ai",
@@ -100,6 +109,7 @@ export const tracks: Track[] = [
       "You completed all required modules. Revisit any lesson in the roadmap.",
     submissions: [
       {
+        module: 3,
         name: "Model evaluation",
         date: "Nov 28",
         status: "Approved",

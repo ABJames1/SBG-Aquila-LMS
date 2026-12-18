@@ -34,7 +34,19 @@ function Brand() {
   );
 }
 
+import {
+  type Changes,
+  type Attempt,
+  withChanges,
+  activityPath,
+} from "../tracks/attempts";
 type Session = {
+  comments: Record<string, string[]>;
+  comment: (key: string, text: string) => void;
+  today: string;
+  changes: Changes;
+  update: (key: string, value: Attempt) => void;
+
   track: Track;
   select: (t: Track) => void;
   show: Show;
@@ -59,6 +71,12 @@ export default function ParticipantShell({
   const [selected, select] = useState(tracks[0]);
   const track = tracks.find((t) => t.id === trackId) ?? selected;
   if (track !== selected) select(track);
+  const [changes, setChanges] = useState<Changes>({});
+  const [comments, setComments] = useState<Record<string, string[]>>({});
+  const comment = (key: string, text: string) =>
+    setComments((old) => ({ ...old, [key]: [...(old[key] ?? []), text] }));
+  const update = (key: string, value: Attempt) =>
+    setChanges((old) => ({ ...old, [key]: value }));
   const [visible, banner] = useState(true);
   const [modal, setModal] = useState<{
     title: string;
@@ -114,16 +132,13 @@ export default function ParticipantShell({
                   "Upcoming Deadlines",
                   <Deadlines
                     today={today}
-                    track={track}
-                    open={(name, days) =>
-                      show(
-                        name,
-                        track.name +
-                          " · Due in " +
-                          days +
-                          " days · Awaiting submission",
-                      )
-                    }
+                    track={{
+                      ...track,
+                      deadlines: track.deadlines.filter(
+                        (d) => !changes[activityPath(track, d.module)]?.file,
+                      ),
+                    }}
+                    close={() => setModal(null)}
                   />,
                 )
               }
@@ -175,7 +190,20 @@ export default function ParticipantShell({
           </Menu.Root>
         </div>
       </div>{" "}
-      <Participant.Provider value={{ track, select, visible, banner, show }}>
+      <Participant.Provider
+        value={{
+          track: withChanges(track, changes),
+          select,
+          visible,
+          banner,
+          show,
+          comments,
+          comment,
+          today,
+          changes,
+          update,
+        }}
+      >
         {children}
       </Participant.Provider>
       <Dialog.Root

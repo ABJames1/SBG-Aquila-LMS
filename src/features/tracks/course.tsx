@@ -1,4 +1,5 @@
 "use client";
+import { activityPath } from "./attempts";
 import Link from "next/link";
 import { useState } from "react";
 import { Tabs, Accordion } from "radix-ui";
@@ -68,13 +69,14 @@ function Lessons({ track: t }: { track: Track }) {
             <Accordion.Content className={styles.content}>
               {m ? (
                 <>
-                  <div>
+                  <Link href={activityPath(t, index)}>
                     <NotebookText />
                     <div>
-                      <strong>Workshop activity</strong>
+                      <strong>Workshop activity · {m.title}</strong>
                       <p>{data.activities[index - 1]}</p>
                     </div>
-                  </div>
+                    <ChevronRight className="ml-auto" />
+                  </Link>
                   <a
                     download={t.id + "-" + id + ".txt"}
                     href={
@@ -93,7 +95,14 @@ function Lessons({ track: t }: { track: Track }) {
                   <div>
                     <Megaphone />
                     <div>
-                      <strong>Workshop announcement</strong>
+                      <Link
+                        href={activityPath(
+                          t,
+                          current < 0 ? t.modules.length : current + 1,
+                        )}
+                      >
+                        <strong>Workshop announcement</strong>
+                      </Link>
                       <p>{data.notice}</p>
                     </div>
                   </div>
@@ -122,7 +131,7 @@ function Lessons({ track: t }: { track: Track }) {
 }
 export default function Course({ track: t }: { track: Track }) {
   const data = curriculum[t.id];
-  const { show } = useParticipant();
+  const { track } = useParticipant();
   const { done, total, percent } = metrics(t);
   return (
     <main className={styles.page}>
@@ -183,21 +192,7 @@ export default function Course({ track: t }: { track: Track }) {
           </section>
         </Tabs.Content>
         <Tabs.Content value="Grades">
-          <Submissions
-            track={t}
-            open={(s) =>
-              show(
-                s.name,
-                <>
-                  <strong>
-                    {s.status} ·{" "}
-                    {s.grade === undefined ? "Ungraded" : s.grade + "%"}
-                  </strong>
-                  <p>{s.remarks ?? "Waiting for mentor feedback."}</p>
-                </>,
-              )
-            }
-          />
+          <Submissions track={track} />
         </Tabs.Content>
       </Tabs.Root>
     </main>

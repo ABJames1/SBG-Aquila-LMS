@@ -37,12 +37,15 @@ test("participant dashboard", async ({ page }) => {
   await button("Learning Roadmap").click();
   await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(10);
   await button("Close").click();
-  await button("S3 Static Website").click();
+  await page
+    .getByRole("link", { name: "S3 Static Website", exact: true })
+    .click();
   await expect(page.getByText(/Clear deployment/)).toBeVisible();
   await page.keyboard.press("Escape");
   await button("Profile menu").click();
   await page.getByRole("menuitem", { name: "Settings" }).click();
   await button("Show workshop announcement").click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(button("Dismiss announcement")).toBeVisible();
   expect(errors).toEqual([]);
 });

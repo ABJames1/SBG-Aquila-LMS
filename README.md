@@ -34,3 +34,9 @@ Playwright starts the production build on port 3110. Set CHROMIUM_PATH to use an
 - Intended for desktop widths of 1280–1920 px. Mobile layouts, staff tools, real uploads, authentication and Neon persistence are future work.
 
 Keep database credentials server-side when adding Prisma and Neon. Use private S3 storage for workshop resources and submissions. Enforce permissions for each track before serving real participant data.
+
+## Activity preview
+
+Open a workshop activity inside a module, or follow a deadline or submission. For example, /tracks/cloud/activities/8 shows a pending activity and /tracks/cloud/activities/7 shows a sample submission. Times use Philippine time. Schedules and submission files are illustrative.
+
+The demo keeps selected files and comments in memory while navigating the participant pages. Refreshing clears changes. Files never leave the browser. Graded submissions are read-only. Local edits do not award grades or change module completion.

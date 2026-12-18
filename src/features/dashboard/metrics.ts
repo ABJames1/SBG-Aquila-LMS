@@ -6,7 +6,9 @@ export function metrics(t: Track) {
   const grades = t.submissions.flatMap((s) =>
     s.grade === undefined ? [] : [s.grade],
   );
-  const projects = t.submissions.length + t.deadlines.length;
+  const projects = new Set(
+    [...t.submissions, ...t.deadlines].map((item) => item.module),
+  ).size;
   return {
     done,
     total: required.length,

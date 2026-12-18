@@ -1,0 +1,138 @@
+.page {
+  max-width: 1340px;
+  padding-block: 32px 56px;
+}
+.crumb,
+.brief div,
+.actions,
+.actions span,
+.editor,
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.crumb {
+  color: var(--muted);
+}
+.crumb a,
+.file,
+.box summary {
+  color: var(--blue);
+  font-weight: 550;
+  cursor: pointer;
+}
+.crumb a:hover,
+.file:hover,
+.box summary:hover {
+  text-decoration: underline;
+}
+.crumb svg {
+  width: 15px;
+}
+.page h1 {
+  font-size: 31px;
+  margin: 10px 0 14px;
+}
+.page h2 {
+  font-size: 22px;
+  margin: 24px 0 12px;
+}
+.brief {
+  background: linear-gradient(105deg, #e7f3ff, #f1f8ff);
+  border-color: #c9e1fc;
+  padding: 19px 24px;
+}
+.brief div + div {
+  margin-top: 6px;
+}
+.brief svg {
+  width: 18px;
+  color: var(--blue);
+}
+.brief b {
+  min-width: 62px;
+}
+.brief p {
+  margin-top: 14px;
+  border-top: 1px solid #ccdef2;
+  padding-top: 14px;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.actions,
+.editor {
+  margin: 18px 0;
+  gap: 12px;
+}
+.actions span {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.editor,
+.box {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.editor {
+  padding: 18px 22px;
+}
+.editor label,
+.editor strong {
+  margin-right: auto;
+  font-weight: 600;
+}
+.editor input {
+  display: block;
+  margin-top: 8px;
+  font-weight: 400;
+}
+.editor input::file-selector-button {
+  background: #e8f3ff;
+  color: var(--blue);
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.box table {
+  margin: 0;
+  font-size: 14px;
+  table-layout: fixed;
+}
+.box th,
+.box td {
+  padding: 15px 24px;
+  overflow-wrap: anywhere;
+}
+.box th {
+  width: 235px;
+  color: var(--ink);
+  font-weight: 600;
+  border-right: 1px solid var(--border);
+  vertical-align: top;
+  background: #f8fbff;
+}
+.box tr:last-child > * {
+  border-bottom: none;
+}
+.box input {
+  border: 1px solid #c9daed;
+  padding: 9px 12px;
+  flex: 1;
+  border-radius: 8px;
+}
+.status {
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+  background: #e5f1ff;
+  color: #1455aa;
+  padding: 5px 12px;
+}
+.file {
+  text-align: left;
+}
