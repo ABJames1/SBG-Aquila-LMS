@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { PieChart, Pie } from "recharts";
 import { Button } from "@/components/ui/button";
-import { tracks, type Track, type Submission } from "@/data/mock/tracks";
+import Link from "next/link";
+import { type Track, type Submission } from "@/data/mock/tracks";
 import { metrics } from "./metrics";
 export function TrackIcon({ id }: { id: string }) {
   const Icon = id === "cloud" ? Cloud : id === "web" ? CodeXml : BrainCircuit;
@@ -21,39 +22,7 @@ export function TrackIcon({ id }: { id: string }) {
     </span>
   );
 }
-export function TrackSelector({
-  track,
-  select,
-}: {
-  track: Track;
-  select: (t: Track) => void;
-}) {
-  return (
-    <div>
-      {tracks.map((t) => (
-        <button
-          key={t.id}
-          className="track"
-          aria-pressed={track === t}
-          onClick={() => select(t)}
-        >
-          <TrackIcon id={t.id} />
-          {t.name}
-          <ChevronRight className="ml-auto" size={16} />
-        </button>
-      ))}
-    </div>
-  );
-}
-export function ActiveTrack({
-  track: t,
-  roadmap,
-  continueLesson,
-}: {
-  track: Track;
-  roadmap: () => void;
-  continueLesson: () => void;
-}) {
+export function ActiveTrack({ track: t }: { track: Track }) {
   const { current, percent, done, total } = metrics(t);
   return (
     <section className={"active " + t.id}>
@@ -77,12 +46,16 @@ export function ActiveTrack({
       </div>
       <progress value={percent} max="100" aria-label="Track completion" />
       <div className="flex gap-3">
-        <Button onClick={continueLesson}>
-          {current < 0 ? "Review Lessons" : "Continue Learning"}
-          <ArrowRight size={17} />
+        <Button asChild>
+          <Link
+            href={`/tracks/${t.id}#module-${current < 0 ? 1 : current + 1}`}
+          >
+            {current < 0 ? "Review Lessons" : "Continue Learning"}
+            <ArrowRight size={17} />
+          </Link>
         </Button>
-        <Button variant="outline" onClick={roadmap}>
-          View Track
+        <Button asChild variant="outline">
+          <Link href={`/tracks/${t.id}`}>View Track</Link>
         </Button>
       </div>
     </section>

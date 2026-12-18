@@ -1,0 +1,143 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Cloud,
+  CodeXml,
+  BrainCircuit,
+  ArrowUpRight,
+  Search,
+  LayoutGrid,
+  List,
+  BookOpen,
+} from "lucide-react";
+import { tracks, type Track } from "@/data/mock/tracks";
+import { curriculum } from "@/data/mock/curriculum";
+import { metrics } from "../dashboard/metrics";
+import styles from "./tracks.module.css";
+function Card({ track: t }: { track: Track }) {
+  const { lead, coLead, summary } = curriculum[t.id];
+  const { percent, total } = metrics(t);
+  const Icon =
+    t.id === "cloud" ? Cloud : t.id === "web" ? CodeXml : BrainCircuit;
+  return (
+    <Link href={"/tracks/" + t.id} className={styles.card} aria-label={t.name}>
+      <div className={styles.cover} data-track={t.id}>
+        <Icon size={74} strokeWidth={1.5} />
+      </div>
+      <div className={styles.info}>
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 text-xs font-medium text-slate-600">
+            <BookOpen size={15} />
+            {total} modules
+          </span>
+          <ArrowUpRight size={19} />
+        </div>
+        <h2>{t.name}</h2>
+        <p>{summary}</p>
+        <div className="text-[13px]">
+          <b>Lead</b> · {lead}
+          <br />
+          <b>Co-lead</b> · {coLead}
+        </div>
+        <div className="mt-auto pt-5">
+          <div className="flex justify-between text-[13px] font-semibold">
+            <span>{percent === 100 ? "Completed" : "In progress"}</span>
+            <span>{percent}%</span>
+          </div>
+          <progress
+            value={percent}
+            max="100"
+            aria-label={t.name + " completion"}
+          />
+        </div>
+      </div>
+    </Link>
+  );
+}
+export default function Catalog() {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All tracks");
+  const [sort, setSort] = useState("name");
+  const [list, setList] = useState(false);
+  const results = tracks
+    .filter(
+      (t) =>
+        t.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+        (filter === "All tracks" ||
+          (metrics(t).percent === 100) === (filter === "Completed")),
+    )
+    .sort((a, b) =>
+      sort === "name"
+        ? a.name.localeCompare(b.name)
+        : metrics(b).percent - metrics(a).percent,
+    );
+  return (
+    <main className={styles.page}>
+      <h1>My Tracks</h1>
+      <section className={styles.catalog}>
+        <h2>Track overview</h2>
+        <div className={styles.controls}>
+          <select
+            aria-label="Track status"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            {["All tracks", "In progress", "Completed"].map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+          <label>
+            <Search size={17} />
+            <input
+              type="search"
+              placeholder="Search tracks"
+              aria-label="Search tracks"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <select
+            aria-label="Sort tracks"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="name">Sort by track name</option>
+            <option value="progress">Highest progress first</option>
+          </select>
+          <div className="flex ml-auto">
+            {[LayoutGrid, List].map((Icon, i) => (
+              <button
+                key={i}
+                aria-label={i ? "List view" : "Card view"}
+                aria-pressed={list === !!i}
+                onClick={() => setList(!!i)}
+              >
+                <Icon size={19} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={list ? styles.list : styles.grid}>
+          {results.map((track) => (
+            <Card key={track.id} track={track} />
+          ))}
+        </div>
+        {!results.length && (
+          <div className="py-12 text-center">
+            No tracks match your search.{" "}
+            <button
+              className="text-blue-700 underline"
+              onClick={() => {
+                setFilter("All tracks");
+                setQuery("");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

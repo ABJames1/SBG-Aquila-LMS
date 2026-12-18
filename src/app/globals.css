@@ -115,12 +115,11 @@ nav svg {
   margin-top: 6px;
 }
 nav :is(a, button):hover,
-.track:hover,
 .deadline:hover,
 .tabs button:hover {
   background: #f3f8ff;
 }
-nav a:first-child {
+nav a[aria-current] {
   background: #e6f1ff;
   color: var(--blue);
   font-weight: 650;
@@ -147,7 +146,6 @@ main {
 header,
 .announcement,
 .search,
-.track,
 .deadline,
 .stats > div {
   display: flex;
@@ -358,7 +356,6 @@ progress::-webkit-progress-value {
   inset: 0;
   font-size: 16px;
 }
-.track,
 .deadline {
   gap: 10px;
   font-weight: 600;
@@ -367,16 +364,6 @@ progress::-webkit-progress-value {
   margin-top: 12px;
   text-align: left;
 }
-.track {
-  border: 1px solid var(--border);
-  padding: 9px;
-  border-radius: 11px;
-}
-.track .tile {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-}
 .tile.web {
   background: #eeeaff;
   color: #7753d2;
@@ -384,15 +371,6 @@ progress::-webkit-progress-value {
 .tile.ai {
   background: #ddf7f6;
   color: #00837d;
-}
-.track[aria-pressed="true"] {
-  background: #ecf5ff;
-  border-color: #3886f1;
-  color: #115cca;
-}
-.track[aria-pressed="true"] .tile {
-  background: #176ad9;
-  color: white;
 }
 ol {
   margin: 18px 0;

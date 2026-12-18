@@ -1,0 +1,238 @@
+.page {
+  max-width: 1340px;
+  padding-block: 40px 72px;
+}
+.page h1 {
+  font-size: 32px;
+}
+.catalog {
+  margin-top: 18px;
+  padding: 26px;
+}
+.catalog > h2 {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.controls,
+.controls label,
+.controls button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.controls {
+  margin: 22px 0;
+}
+.controls select,
+.controls label,
+.controls button {
+  border: 1px solid #cddbec;
+  border-radius: 9px;
+  height: 41px;
+  padding: 0 14px;
+  background: white;
+}
+.controls label {
+  color: var(--muted);
+}
+.controls input {
+  width: 230px;
+}
+.controls button:first-child {
+  border-radius: 9px 0 0 9px;
+}
+.controls button:last-child {
+  border-radius: 0 9px 9px 0;
+}
+.controls button[aria-pressed="true"] {
+  background: #e9f3ff;
+  color: var(--blue);
+  border-color: #77a9ef;
+}
+.grid,
+.list {
+  display: grid;
+  gap: 18px;
+}
+.grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: 0.18s;
+  box-shadow: 0 3px 9px #13386a08;
+}
+.card:hover {
+  box-shadow: 0 6px 18px #13386a14;
+  border-color: #8abafb;
+  transform: translateY(-2px);
+}
+.cover {
+  display: grid;
+  place-items: center;
+  height: 151px;
+  color: white;
+  background: linear-gradient(115deg, #204ab5, #38abfc);
+  position: relative;
+  overflow: hidden;
+}
+.cover svg {
+  filter: drop-shadow(0 4px 9px #132c6533);
+}
+.cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 60deg at 50% 50%,
+    #ffffff21 60deg,
+    #ffffff08 60deg 120deg,
+    #ffffff28 120deg 180deg,
+    #ffffff05 180deg 240deg,
+    #fff2 240deg 300deg,
+    #0001 300deg
+  );
+  background-size: 88px 150px;
+}
+.cover[data-track="web"] {
+  background: linear-gradient(110deg, #5437bc, #ab91fa);
+}
+.cover[data-track="web"]:before {
+  background: repeating-conic-gradient(#fff2 0 25%, transparent 0 50%) 0 0/68px
+    68px;
+  transform: rotate(45deg);
+  inset: -140px;
+}
+.cover[data-track="ai"] {
+  background: linear-gradient(120deg, #046f91, #18c8b7);
+}
+.cover[data-track="ai"]:before {
+  background:
+    radial-gradient(circle, #ffffff55 1.5px, transparent 2px) 0 0/20px 20px,
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 47px,
+      #fff3 48px 49px
+    );
+}
+.info {
+  padding: 19px 21px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.info h2 {
+  margin: 10px 0 5px;
+  font-size: 21px;
+}
+.info p {
+  margin-bottom: 16px;
+  flex: 1;
+}
+.page progress {
+  margin: 9px 0 0;
+  height: 7px;
+}
+.list .card {
+  flex-direction: row;
+}
+.list .cover {
+  height: auto;
+  width: 24%;
+}
+.title,
+.tabs,
+.strip,
+.strip button,
+.content > *,
+.content a {
+  display: flex;
+  align-items: center;
+}
+.title {
+  justify-content: space-between;
+  margin: 12px 0 26px;
+  gap: 26px;
+}
+.title > div:last-child {
+  min-width: 255px;
+}
+.tabs {
+  border-bottom: 1px solid #d1dded;
+  margin-bottom: 24px;
+  gap: 12px;
+}
+.tabs button {
+  padding: 13px 20px;
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.tabs button[data-state="active"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.unit {
+  border-radius: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+  padding: 12px;
+  scroll-margin-top: 95px;
+}
+.strip {
+  background: #eaf3ff;
+  border-radius: 10px;
+  color: #164586;
+}
+.strip button {
+  height: 56px;
+  padding-inline: 18px;
+  gap: 14px;
+}
+.strip h3 button {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 620;
+  text-align: left;
+}
+.strip h3 svg:first-child {
+  transition: transform 0.15s;
+}
+.strip [data-state="closed"] > svg {
+  transform: rotate(-90deg);
+}
+.strip > button {
+  color: var(--blue);
+  font-weight: 550;
+}
+.content {
+  padding: 0 14px;
+}
+.content > * {
+  padding: 17px 6px;
+  gap: 15px;
+}
+.content > * + * {
+  border-top: 1px solid var(--border);
+}
+.content p {
+  margin-top: 4px;
+}
+.content svg {
+  color: var(--blue);
+  width: 19px;
+  flex-shrink: 0;
+}
+.content a {
+  color: var(--blue);
+  font-weight: 550;
+}
+.content a:hover {
+  text-decoration: underline;
+}

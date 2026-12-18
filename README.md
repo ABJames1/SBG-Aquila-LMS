@@ -1,6 +1,6 @@
 # SBG Aquila LMS
 
-Phase 1 is a desktop participant dashboard for AWS SBG. Open /dashboard to explore the three example tracks, search modules, review submissions or inspect the learning roadmap. The home route redirects there.
+Aquila includes a desktop participant dashboard and specialized track pages for AWS SBG. Open /dashboard to explore the three example tracks, search modules, review submissions or inspect the learning roadmap. The home route redirects there.
 
 ## Local development
 
@@ -28,9 +28,9 @@ Playwright starts the production build on port 3110. Set CHROMIUM_PATH to use an
 ## Scope
 
 - Next.js App Router, TypeScript, Tailwind CSS, a shadcn-style Radix button, Lucide icons, Recharts and self-hosted Inter.
-- Participant UI in src/features/dashboard. Mock records live in src/data/mock. Changes reset on reload. Sample dates for upcoming work are relative to the current UTC date.
+- Participant UI in src/features/dashboard and src/features/tracks. Mock records live in src/data/mock. Changes reset on reload. Sample dates for upcoming work are relative to the current UTC date.
 - Progress counts required modules. The average uses only published numerical grades. Each example project is represented once by either a submission or an upcoming deadline.
-- The top navigation opens My Tracks, Learning Roadmap and Upcoming Deadlines for the current participant. Assignments and My Progress jump to dashboard sections. Lesson previews and the roadmap dialog stand in for later learning pages. Sign-out is disabled until authentication is available.
+- The top navigation opens My Tracks, Learning Roadmap and Upcoming Deadlines for the current participant. Assignments and My Progress jump to dashboard sections. The searchable catalog at /tracks links to /tracks/cloud, /tracks/web and /tracks/ai. Each course includes downloadable sample outlines and activities, a sample roster and the current participant’s grades. Sign-out is disabled until authentication is available.
 - Intended for desktop widths of 1280–1920 px. Mobile layouts, staff tools, real uploads, authentication and Neon persistence are future work.
 
 Keep database credentials server-side when adding Prisma and Neon. Use private S3 storage for workshop resources and submissions. Enforce permissions for each track before serving real participant data.

@@ -18,12 +18,15 @@ test("participant dashboard", async ({ page }) => {
   await expect(button("Dismiss announcement")).toHaveCount(0);
   await expect(page.locator("aside")).toHaveCount(0);
   await expect(button("Web Development")).toHaveCount(0);
-  await button("My Tracks").click();
-  await button("Web Development").click();
-  await expect(page.getByText("2 of 5 modules completed")).toBeVisible();
+  await page.getByRole("link", { name: "My Tracks" }).click();
+  await page.getByRole("link", { name: "Web Development" }).click();
+  await expect(page.getByText(/2 of 5 modules completed/)).toBeVisible();
   await button("Upcoming Deadlines").click();
-  await expect(page.getByText("Interactive form")).toBeVisible();
+  await expect(
+    page.getByRole("dialog").getByText("Interactive form"),
+  ).toBeVisible();
   await button("Close").click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await button("Completed").click();
   await expect(page.getByText("Track completed")).toBeVisible();
   await button("In Progress").click();
