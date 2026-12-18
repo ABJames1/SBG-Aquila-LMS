@@ -8,7 +8,7 @@ import { metrics } from "../dashboard/metrics";
 import { activityPath, projectName } from "./attempts";
 import styles from "./roadmap.module.css";
 
-const rules: Record<CompletionRule, string> = {
+export const rules: Record<CompletionRule, string> = {
   manual: "Mark the module as complete after reading the materials.",
   submission: "Submit the workshop activity. Grading is tracked separately.",
   approval: "Receive mentor approval for the workshop activity.",
@@ -91,9 +91,7 @@ export default function Roadmap({ track }: { track: Track }) {
             </Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link
-              href={`/tracks/${track.id}?module=${number}#module-${number}`}
-            >
+            <Link href={`/tracks/${track.id}/modules/${number}`}>
               <BookOpen size={16} />
               View module
             </Link>

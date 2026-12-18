@@ -46,10 +46,7 @@ function SearchBox({ select }: { select: (t: Track) => void }) {
                   onClick={() => {
                     select(t);
                     set("");
-                    if (index)
-                      router.push(
-                        `/tracks/${t.id}?module=${index}#module-${index}`,
-                      );
+                    if (index) router.push(`/tracks/${t.id}/modules/${index}`);
                   }}
                 >
                   {title}
@@ -62,7 +59,7 @@ function SearchBox({ select }: { select: (t: Track) => void }) {
   );
 }
 export default function Dashboard() {
-  const { track, select, visible, banner } = useParticipant();
+  const { track, enrolled, select, visible, banner } = useParticipant();
   const { current } = metrics(track);
   return (
     <main>
@@ -101,7 +98,7 @@ export default function Dashboard() {
               key={label}
               aria-pressed={Number(current < 0) === i}
               onClick={() => {
-                const next = tracks.find(
+                const next = enrolled.find(
                   (t) => Number(metrics(t).current < 0) === i,
                 );
                 if (next && Number(current < 0) !== i) select(next);

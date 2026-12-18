@@ -39,4 +39,12 @@ Keep database credentials server-side when adding Prisma and Neon. Use private S
 
 Open a workshop activity inside a module, or follow a deadline or submission. For example, /tracks/cloud/activities/8 shows a pending activity and /tracks/cloud/activities/7 shows a sample submission. Times use Philippine time. Schedules and submission files are illustrative.
 
-The demo keeps selected files and comments in memory while navigating the participant pages. Refreshing clears changes. Files never leave the browser. Graded submissions are read-only. Local edits do not award grades or change module completion.
+The demo keeps selected files and comments in memory while navigating the participant pages. Refreshing clears changes. Files never leave the browser. Graded submissions are read-only. Submission edits do not award grades or change module completion.
+
+## Module viewer
+
+Open **My Tracks → Cloud Computing → Introduction to Amazon EC2 → Read lesson** or visit `/tracks/cloud/modules/8` to try the diagram, CLI example, silent walkthrough and downloadable PDFs. Module 4 includes an embedded PDF with a download option.
+
+To try manual completion, visit `/tracks/web/modules/4`. Progress follows you between participant pages until refresh. Submission and approval requirements still use sample data.
+
+![EC2 lesson in the participant module viewer](docs/module-viewer.webp)

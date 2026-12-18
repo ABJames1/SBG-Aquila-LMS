@@ -40,6 +40,8 @@ import {
   activityPath,
 } from "../tracks/attempts";
 type Session = {
+  enrolled: Track[];
+  markComplete: (index: number) => void;
   comments: Record<string, string[]>;
   comment: (key: string, text: string) => void;
   today: string;
@@ -67,9 +69,29 @@ export default function ParticipantShell({
 }) {
   const path = usePathname();
   const { trackId } = useParams();
-  const [selected, select] = useState(tracks[0]);
-  const track = tracks.find((t) => t.id === trackId) ?? selected;
-  if (track !== selected) select(track);
+  const [enrolled, setEnrolled] = useState(tracks);
+  const [selected, setSelected] = useState(tracks[0].id);
+  const track =
+    enrolled.find((t) => t.id === trackId) ??
+    enrolled.find((t) => t.id === selected) ??
+    enrolled[0];
+  if (track.id !== selected) setSelected(track.id);
+  const select = (t: Track) => setSelected(t.id);
+  const markComplete = (index: number) =>
+    setEnrolled((old) =>
+      old.map((t) =>
+        t.id !== track.id
+          ? t
+          : {
+              ...t,
+              modules: t.modules.map((m, i) =>
+                i === index && m.rule === "manual"
+                  ? { ...m, completed: true }
+                  : m,
+              ),
+            },
+      ),
+    );
   const [changes, setChanges] = useState<Changes>({});
   const [comments, setComments] = useState<Record<string, string[]>>({});
   const comment = (key: string, text: string) =>
@@ -186,6 +208,8 @@ export default function ParticipantShell({
       <Participant.Provider
         value={{
           track: withChanges(track, changes),
+          enrolled,
+          markComplete,
           select,
           visible,
           banner,

@@ -48,7 +48,7 @@ export function ActiveTrack({ track: t }: { track: Track }) {
       <div className="flex gap-3">
         <Button asChild>
           <Link
-            href={`/tracks/${t.id}#module-${current < 0 ? 1 : current + 1}`}
+            href={`/tracks/${t.id}/modules/${current < 0 ? 1 : current + 1}`}
           >
             {current < 0 ? "Review Lessons" : "Continue Learning"}
             <ArrowRight size={17} />

@@ -32,7 +32,7 @@ test("participant dashboard", async ({ page }) => {
   await button("In Progress").click();
   await page.getByRole("textbox").fill("EC2");
   await button("Introduction to Amazon EC2").click();
-  await expect(page.locator("#module-8")).toHaveAttribute("data-state", "open");
+  await expect(page).toHaveURL(/cloud\/modules\/8$/);
   await expect(page.getByRole("navigation").getByText(/Roadmap/)).toHaveCount(
     0,
   );
