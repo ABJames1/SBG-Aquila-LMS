@@ -1,0 +1,114 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+.layout section {
+  padding: 26px;
+}
+.layout ol {
+  margin-top: 22px;
+}
+.layout li {
+  position: relative;
+  padding: 4px 0;
+}
+.layout li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  height: 100%;
+  border-left: 2px dashed #d4dfec;
+}
+.layout li[data-complete="true"]:before {
+  border-left: 2px solid #9edbcc;
+}
+.layout li button,
+.actions,
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.layout li button {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.layout li button:hover {
+  background: #f4f8ff;
+}
+.layout li button[aria-pressed="true"] {
+  background: #eaf3ff;
+  border-color: #78b2ff;
+}
+.marker {
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  width: 32px;
+  height: 32px;
+  z-index: 1;
+  flex-shrink: 0;
+  font-weight: 650;
+}
+.state {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.layout [data-complete="true"] .marker {
+  background: #d8f7ec;
+  color: #067153;
+  border-color: #d8f7ec;
+}
+.layout [data-complete="true"] .state {
+  color: #067153;
+}
+.layout [aria-current="step"] .marker {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.layout [aria-current="step"] .state {
+  color: var(--blue);
+  font-weight: 650;
+}
+.detail {
+  position: sticky;
+  top: 98px;
+}
+.heading {
+  font-weight: 650;
+  color: var(--blue);
+  font-size: 13px;
+  gap: 8px;
+}
+.detail h2 {
+  font-size: 23px;
+  margin-top: 8px;
+}
+.detail h3 {
+  font-weight: 650;
+  margin: 20px 0 5px;
+}
+.detail p {
+  line-height: 1.65;
+}
+.review {
+  margin-top: 18px;
+  background: #f2f7fd;
+  border-radius: 10px;
+  padding: 16px;
+}
+.actions {
+  margin-top: 24px;
+  flex-wrap: wrap;
+}

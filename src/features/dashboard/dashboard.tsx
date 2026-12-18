@@ -1,24 +1,23 @@
 "use client";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Search, Megaphone, X } from "lucide-react";
 import { metrics } from "./metrics";
 import { useParticipant } from "./participant-shell";
 import { Button } from "@/components/ui/button";
 import { tracks, announcement, type Track } from "@/data/mock/tracks";
-import { ActiveTrack, TrackOverview, Submissions, Timeline } from "./panels";
-type Show = (title: string, content: ReactNode) => void;
-function SearchBox({
-  select,
-  show,
-}: {
-  select: (t: Track) => void;
-  show: Show;
-}) {
+import { ActiveTrack, TrackOverview, Submissions } from "./panels";
+function SearchBox({ select }: { select: (t: Track) => void }) {
+  const router = useRouter();
   const [query, set] = useState("");
   const results = tracks
     .flatMap((t) =>
-      [t.name, ...t.modules.map((m) => m.title)].map((title) => ({ title, t })),
+      [t.name, ...t.modules.map((m) => m.title)].map((title, index) => ({
+        title,
+        t,
+        index,
+      })),
     )
     .filter((r) => r.title.toLowerCase().includes(query.trim().toLowerCase()));
   return (
@@ -41,14 +40,16 @@ function SearchBox({
       {query.trim() && (
         <div className="popover absolute top-full mt-2 w-full">
           {results.length
-            ? results.map(({ title, t }) => (
+            ? results.map(({ title, t, index }) => (
                 <button
                   key={title}
                   onClick={() => {
                     select(t);
                     set("");
-                    if (title !== t.name)
-                      show(title, <Timeline track={t} full />);
+                    if (index)
+                      router.push(
+                        `/tracks/${t.id}?module=${index}#module-${index}`,
+                      );
                   }}
                 >
                   {title}
@@ -61,7 +62,7 @@ function SearchBox({
   );
 }
 export default function Dashboard() {
-  const { track, select, show, visible, banner } = useParticipant();
+  const { track, select, visible, banner } = useParticipant();
   const { current } = metrics(track);
   return (
     <main>
@@ -70,7 +71,7 @@ export default function Dashboard() {
           <h1>Good morning, Alex!</h1>
           <p>Ready to continue your learning journey?</p>
         </div>
-        <SearchBox select={select} show={show} />
+        <SearchBox select={select} />
       </header>
       {visible && (
         <div className="announcement">

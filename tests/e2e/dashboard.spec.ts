@@ -32,11 +32,11 @@ test("participant dashboard", async ({ page }) => {
   await button("In Progress").click();
   await page.getByRole("textbox").fill("EC2");
   await button("Introduction to Amazon EC2").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await button("Learning Roadmap").click();
-  await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(10);
-  await button("Close").click();
+  await expect(page.locator("#module-8")).toHaveAttribute("data-state", "open");
+  await expect(page.getByRole("navigation").getByText(/Roadmap/)).toHaveCount(
+    0,
+  );
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await page
     .getByRole("link", { name: "S3 Static Website", exact: true })
     .click();

@@ -49,3 +49,40 @@ test("find, open and explore a specialized track", async ({ page }) => {
   await expect(page.getByText(/3 of 3 modules/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("roadmap stays inside the selected track", async ({ page }) => {
+  await page.goto("/tracks/cloud");
+  const tab = page.getByRole("tab", { name: "Roadmap" });
+  await tab.click();
+  await expect(page.getByRole("listitem")).toHaveCount(10);
+  await expect(
+    page.getByRole("button", { name: /Introduction to Amazon EC2/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Receive mentor approval/)).toBeVisible();
+  for (const width of [1280, 1366, 1440, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    if (process.env.CAPTURE && width === 1440)
+      await page.screenshot({ path: "/tmp/roadmap.png", fullPage: true });
+  }
+  await page.getByRole("button", { name: /Virtual private clouds/ }).click();
+  await expect(page.getByText("Under Review")).toBeVisible();
+  await page.getByRole("link", { name: "View module" }).click();
+  await expect(page.getByRole("tab", { name: "Modules" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator("#module-7")).toHaveAttribute("data-state", "open");
+  await tab.click();
+  await page.getByRole("link", { name: "Open activity" }).click();
+  await expect(page).toHaveURL(/cloud\/activities\/8$/);
+  await page.goBack();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  await page.goto("/tracks/ai?tab=roadmap");
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(
+    page.getByText("All required milestones completed."),
+  ).toBeVisible();
+});

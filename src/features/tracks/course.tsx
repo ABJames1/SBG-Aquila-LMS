@@ -1,4 +1,6 @@
 "use client";
+import { useSearchParams, useRouter } from "next/navigation";
+import Roadmap from "./roadmap";
 import { activityPath } from "./attempts";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,13 +20,13 @@ import { metrics } from "../dashboard/metrics";
 import { Submissions } from "../dashboard/panels";
 import { useParticipant } from "../dashboard/participant-shell";
 import styles from "./tracks.module.css";
-function Lessons({ track: t }: { track: Track }) {
+function Lessons({ track: t, focus }: { track: Track; focus: number }) {
   const data = curriculum[t.id];
   const { current } = metrics(t);
   const ids = ["general", ...t.modules.map((_, i) => "module-" + (i + 1))];
   const [opened, setOpened] = useState([
     "general",
-    ids[Math.max(0, current) + 1],
+    ids[focus || Math.max(0, current) + 1],
   ]);
   const outline = [
     t.name,
@@ -132,6 +134,15 @@ function Lessons({ track: t }: { track: Track }) {
 export default function Course({ track: t }: { track: Track }) {
   const data = curriculum[t.id];
   const { track } = useParticipant();
+  const router = useRouter();
+  const params = useSearchParams();
+  const tabs = ["Modules", "Roadmap", "Participants", "Grades"];
+  const active =
+    tabs.find((label) => label.toLowerCase() === params.get("tab")) ??
+    "Modules";
+  const number = Number(params.get("module"));
+  const focus = t.modules[number - 1] ? number : 0;
+
   const { done, total, percent } = metrics(t);
   return (
     <main className={styles.page}>
@@ -154,16 +165,29 @@ export default function Course({ track: t }: { track: Track }) {
           <progress aria-label="Track completion" value={percent} max={100} />
         </div>
       </div>
-      <Tabs.Root defaultValue="Track">
+      <Tabs.Root
+        value={active}
+        onValueChange={(label) =>
+          router.replace(
+            "/tracks/" +
+              t.id +
+              (label === "Modules" ? "" : "?tab=" + label.toLowerCase()),
+            { scroll: false },
+          )
+        }
+      >
         <Tabs.List className={styles.tabs} aria-label="Track sections">
-          {["Track", "Participants", "Grades"].map((tab) => (
+          {tabs.map((tab) => (
             <Tabs.Trigger key={tab} value={tab}>
               {tab}
             </Tabs.Trigger>
           ))}
         </Tabs.List>
-        <Tabs.Content value="Track">
-          <Lessons track={t} />
+        <Tabs.Content value="Modules">
+          <Lessons key={focus} track={t} focus={focus} />
+        </Tabs.Content>
+        <Tabs.Content value="Roadmap">
+          <Roadmap track={track} />
         </Tabs.Content>
         <Tabs.Content value="Participants">
           <section>

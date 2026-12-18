@@ -6,7 +6,6 @@ import {
   ClipboardList,
   ChartNoAxesColumn,
   CalendarDays,
-  Map,
   Bell,
   ChevronDown,
   X,
@@ -18,7 +17,7 @@ import { tracks, announcement, type Track } from "@/data/mock/tracks";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { createContext, useContext } from "react";
-import { Timeline, Deadlines } from "./panels";
+import { Deadlines } from "./panels";
 type Show = (title: string, content: ReactNode) => void;
 function Brand() {
   return (
@@ -95,8 +94,6 @@ export default function ParticipantShell({
         {visible ? "Hide" : "Show"} workshop announcement
       </Button>,
     );
-  const roadmap = () =>
-    show(track.name + " roadmap", <Timeline track={track} full />);
   return (
     <div id="dashboard">
       <div className="topbar">
@@ -117,10 +114,6 @@ export default function ParticipantShell({
               <BookOpen />
               My Tracks
             </Link>
-            <button aria-haspopup="dialog" onClick={roadmap}>
-              <Map />
-              Learning Roadmap
-            </button>
             <Link href="/dashboard#assignments">
               <ClipboardList />
               Assignments

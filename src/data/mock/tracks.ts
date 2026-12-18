@@ -6,18 +6,29 @@ export type Submission = {
   grade?: number;
   remarks?: string;
 };
+export type CompletionRule = "manual" | "submission" | "approval";
 export type Track = {
   id: string;
   name: string;
-  modules: { title: string; required: boolean; completed: boolean }[];
+  modules: {
+    title: string;
+    rule?: CompletionRule;
+    required: boolean;
+    completed: boolean;
+  }[];
   description: string;
   submissions: Submission[];
   deadlines: { module: number; name: string; days: number }[];
 };
-function modules(names: string[], count: number) {
+function modules(
+  names: string[],
+  count: number,
+  rules: Record<number, CompletionRule>,
+) {
   return names.map((title, i) => ({
     title,
     required: true,
+    rule: rules[i + 1] ?? "manual",
     completed: i < count,
   }));
 }
@@ -39,6 +50,14 @@ export const tracks: Track[] = [
         "Final project",
       ],
       7,
+      {
+        5: "approval",
+        6: "approval",
+        7: "submission",
+        8: "approval",
+        9: "submission",
+        10: "approval",
+      },
     ),
     description:
       "Learn how to launch, configure, and manage virtual servers in AWS.",
@@ -85,6 +104,7 @@ export const tracks: Track[] = [
         "Portfolio project",
       ],
       2,
+      { 2: "submission", 3: "approval", 5: "approval" },
     ),
     description: "Use events and functions to make your web pages interactive.",
     submissions: [
@@ -104,6 +124,7 @@ export const tracks: Track[] = [
     modules: modules(
       ["Preparing data", "Training a classifier", "Evaluating predictions"],
       3,
+      { 3: "approval" },
     ),
     description:
       "You completed all required modules. Revisit any lesson in the roadmap.",

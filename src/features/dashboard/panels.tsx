@@ -1,5 +1,4 @@
 import {
-  Check,
   ChevronRight,
   ArrowRight,
   Cloud,
@@ -122,43 +121,6 @@ export function TrackOverview({ track: t }: { track: Track }) {
         ))}
       </div>
     </section>
-  );
-}
-export function Timeline({
-  track,
-  full = false,
-}: {
-  track: Track;
-  full?: boolean;
-}) {
-  const { current } = metrics(track);
-  const start = full
-    ? 0
-    : Math.max(0, Math.min(current - 1, track.modules.length - 4));
-  return (
-    <ol>
-      {track.modules.map((m, i) =>
-        !full && (i < start || i >= start + 4) ? null : (
-          <li
-            key={m.title}
-            className={m.completed ? "done" : i === current ? "now" : ""}
-          >
-            <span>{m.completed && <Check size={12} strokeWidth={3} />}</span>
-            <div>
-              <small>
-                Module {i + 1}
-                {i === current
-                  ? " · In progress"
-                  : m.completed
-                    ? " · Completed"
-                    : ""}
-              </small>
-              {m.title}
-            </div>
-          </li>
-        ),
-      )}
-    </ol>
   );
 }
 export function Deadlines({
