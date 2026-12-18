@@ -7,32 +7,25 @@
 .toolbar a,
 .hero div,
 .rail h2,
-.example > div,
-.example button,
-.resources a,
+.provider,
 .practice strong,
-.progress,
-.diagram {
+.progress {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 .toolbar,
-.progress,
-.example > div {
+.progress {
   justify-content: space-between;
 }
-.toolbar a,
-.resources a {
+.toolbar a {
   font-weight: 550;
   color: var(--blue);
 }
-.toolbar a:hover,
-.resources a:hover {
+.toolbar a:hover {
   text-decoration: underline;
 }
-.toolbar svg,
-.resources svg {
+.toolbar svg {
   width: 17px;
 }
 .toolbar div {
@@ -58,11 +51,6 @@
   font-size: 32px;
   margin: 5px 0;
 }
-.hero p {
-  font-size: 15px;
-  color: #31547b;
-  max-width: 59%;
-}
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(345px, 31%, 390px);
@@ -81,61 +69,18 @@
   margin-top: 10px;
   color: #354d6d;
 }
-.reading h3 {
-  font-size: 19px;
-  letter-spacing: -0.02em;
-  font-weight: 650;
-  margin-top: 26px;
-}
-.diagram {
-  padding: 24px 10px;
-  justify-content: space-evenly;
-  border-radius: 14px;
-  margin-top: 22px;
-  background:
-    radial-gradient(#dceaff 1px, transparent 1px) 0 0/14px 14px,
-    #f6faff;
-  border: 1px solid #e3edf8;
-  color: #54759d;
-  font-size: 21px;
-}
-.diagram div {
-  display: grid;
-  justify-items: center;
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--ink);
-}
-.diagram div svg {
+.provider {
   color: var(--blue);
-  margin-bottom: 9px;
-  width: 34px;
-  height: 34px;
-  stroke-width: 1.6;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
-.example {
+.reading h2 {
+  margin-bottom: 18px;
+}
+.reading small {
+  display: block;
   margin-top: 14px;
-  border-radius: 12px;
-  background: #112849;
-  color: #e9faff;
-  overflow: hidden;
-}
-.example > div {
-  background: #203b62;
-  padding: 12px 18px;
-  font-size: 13px;
-}
-.example pre {
-  padding: 18px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.reading video {
-  width: 100%;
-  margin: 16px 0 6px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  line-height: 1.6;
 }
 .practice {
   padding: 20px;
@@ -167,17 +112,4 @@
 .rail progress {
   height: 7px;
   margin: 9px 0;
-}
-.resources a {
-  padding: 12px 0;
-  border-top: 1px solid var(--border);
-}
-.resources a:last-child {
-  padding-bottom: 0;
-}
-.resources svg:last-child {
-  margin-left: auto;
-}
-.resources small {
-  margin: 0;
 }

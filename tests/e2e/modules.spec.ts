@@ -1,14 +1,32 @@
 import { expect, test } from "@playwright/test";
-test("read, navigate and download module resources", async ({
+test("open AWS resources without changing Aquila progress", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("https://skillbuilder.aws/**", (route) =>
+    route.fulfill({ body: "Course" }),
+  );
   await page.goto("/tracks/cloud");
-  await page.getByRole("link", { name: /Read lesson · Introduction/ }).click();
+  await page.getByRole("button", { name: /Cloud fundamentals/ }).click();
+  const popup = page.waitForEvent("popup");
+  await page
+    .getByRole("link", { name: /AWS Cloud Practitioner Essentials/ })
+    .click();
+  const course = await popup;
+  await expect(course).toHaveURL(
+    /^https:\/\/skillbuilder.aws\/learn\/.*aws-cloud-practitioner-essentials/,
+  );
+  await course.close();
+  await page
+    .getByRole("link", { name: /Module details · Introduction/ })
+    .click();
   await expect(
-    page.getByRole("heading", { name: "Introduction to Amazon EC2" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "Open on AWS Documentation" }),
+  ).toHaveAttribute(
+    "href",
+    "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html",
+  );
+  await expect(page.getByText("7 of 10 modules completed")).toBeVisible();
   for (const width of [1280, 1366, 1440, 1536, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -20,18 +38,6 @@ test("read, navigate and download module resources", async ({
   await expect(
     page.getByRole("button", { name: "Mark as completed" }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Copy" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "describe-instances",
-  );
-  for (const name of [/Planning worksheet/, /Workshop slides/]) {
-    const download = page.waitForEvent("download");
-    await page.getByRole("link", { name }).click();
-    expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
-  }
-  await page.locator("video").evaluate(async (v) => {
-    await (v as HTMLVideoElement).play();
-  });
   await page.getByRole("link", { name: "Next module" }).click();
   await expect(page).toHaveURL(/modules\/9$/);
   await page.getByRole("link", { name: "Previous module" }).click();
@@ -51,14 +57,4 @@ test("manual progress follows the participant between pages", async ({
   await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByText("3 of 5 modules completed")).toBeVisible();
   expect((await page.goto("/tracks/web/modules/99"))?.status()).toBe(404);
-});
-
-test("read the billing worksheet inline or download it", async ({ page }) => {
-  await page.goto("/tracks/cloud/modules/4");
-  await expect(
-    page.getByTitle("Count hours and retained storage"),
-  ).toHaveAttribute("src", "/lessons/billing.pdf");
-  const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: /Cost exercise/ }).click();
-  expect((await download).suggestedFilename()).toBe("billing.pdf");
 });
